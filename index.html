@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Gift Machine</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <main class="game-container">
+
+    <!-- TELA INICIAL -->
+    <section id="start-screen" class="screen">
+      <h1>THE GIFT MACHINE</h1>
+      <p class="subtitle">
+        Uma pequena surpresa espera por você...
+      </p>
+
+      <button id="start-button">
+        COMEÇAR
+      </button>
+    </section>
+
+    <!-- TELA DE DIÁLOGO -->
+
+
+    <section id="dialogue-screen" class="screen hidden">
+
+      <div class="scene-illustration">
+        <img id="scene-image" src="assets/scenes/scene-01.png" alt="Ilustração da cena">
+      </div>
+
+      <div class="dialogue-box">
+
+        <div class="dialogue-content">
+          <h2 id="dialogue-title"></h2>
+          <p id="dialogue-text"></p>
+        </div>
+
+        <button id="next-button" class="next-button" aria-label="Continuar">
+          →
+        </button>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- TELA DA MÁQUINA -->
+
+
+    <section id="shop-screen" class="screen hidden" aria-label="Loja" tabindex="-1">
+      <div class="shop-tools" role="group" aria-label="Itens da loja">
+        <button id="shop-bottle" class="shop-tool hidden" type="button" data-shop-gift="mensagem_garrafa" aria-label="Examinar mensagem na garrafa">
+          <span aria-hidden="true">🍾</span>
+        </button>
+        <button id="shop-amulet" class="shop-tool hidden" type="button" data-shop-gift="amuleto" aria-label="Examinar amuleto">
+          <span aria-hidden="true">🧿</span>
+        </button>
+      </div>
+      <div class="shop-scene">
+        <button id="shop-machine" class="shop-spot shop-machine" type="button">
+          <span class="shop-label">Máquina</span>
+        </button>
+        <button id="shop-shelf" class="shop-spot shop-shelf" type="button">
+          <span id="shop-shelf-car" class="shop-shelf-car hidden" aria-hidden="true">🚗</span>
+          <span class="shop-label">Estante</span>
+        </button>
+        <button id="shop-polaroid" class="shop-spot shop-polaroid hidden" type="button" data-shop-gift="polaroid" aria-label="Examinar a Polaroid na máquina">
+          <span class="shop-photo-print" aria-hidden="true">📷</span>
+        </button>
+        <button id="shop-turntable" class="shop-spot shop-turntable" type="button">
+          <span id="shop-record" class="shop-record hidden" aria-hidden="true">💿</span>
+          <span class="shop-label">Toca-discos</span>
+        </button>
+        <span class="shop-prop shop-key hidden" data-shop-gift="chave_dourada" role="img" aria-label="Chave dourada sobre a mesa">🔑</span>
+        <span class="shop-prop shop-sweets hidden" data-shop-gift="alfajor" role="img" aria-label="Pote de doces sobre a mesa">🍬</span>
+        <span class="shop-prop shop-rose hidden" data-shop-gift="rosa_redoma" role="img" aria-label="Rosa sob redoma ao lado da máquina">🥀</span>
+        <button id="shop-chair" class="shop-spot shop-chair" type="button">
+          <span id="shop-bear" class="shop-bear hidden" aria-hidden="true">🧸</span>
+          <span id="shop-chair-label" class="shop-label">Cadeira</span>
+        </button>
+        <button id="shop-window" class="shop-spot shop-window hidden" type="button">
+          <span class="shop-label">Janela</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="machine-screen" class="screen hidden">
+
+      <header class="machine-header">
+        <h1 id="machine-title" tabindex="-1">THE GIFT MACHINE</h1>
+        <p>Uma surpresa espera por você...</p>
+        <p id="collection-counter">0 / 9 PRESENTES</p>
+      </header>
+
+      <button id="collection-button" class="collection-button">
+        <span>♧</span> MEUS PRESENTES
+      </button>
+
+      <div class="vending-machine">
+
+        <div class="machine-lights">
+          <span class="machine-light"></span>
+          <span class="machine-light"></span>
+          <span class="machine-light"></span>
+          <span class="machine-light"></span>
+          <span class="machine-light"></span>
+        </div>
+
+        <div class="machine-display">
+          <div class="machine-label">MYSTERY COLLECTION</div>
+
+          <div id="machine-grid" class="machine-grid">
+            <!-- Os nove espaços serão criados pelo JS -->
+          </div>
+        </div>
+
+        <div class="machine-controls">
+          <p id="machine-message">
+            Escolha sua sorte!
+          </p>
+
+          <button id="draw-button">
+            PUXAR ALAVANCA
+          </button>
+        </div>
+
+      </div>
+
+      <button id="back-to-shop" type="button">VOLTAR À LOJA</button>
+
+      <!-- CAMADA DA CARTA -->
+      <dialog id="gift-overlay" aria-label="Carta do presente">
+
+        <!-- CARTA FECHADA -->
+        <button id="gift-card-closed" class="gift-card-closed" type="button">
+
+          <span class="card-decoration">✦</span>
+
+          <span>THE GIFT MACHINE</span>
+
+          <span class="card-seal">?</span>
+
+          <span>UMA SURPRESA PARA VOCÊ</span>
+
+          <span class="card-instruction">Abrir carta</span>
+
+        </button>
+
+        <!-- CARTA ABERTA -->
+        <div id="gift-card-open" class="gift-card-open hidden">
+
+          <div class="card-top">
+            <span>✦ UMA SURPRESA ✦</span>
+          </div>
+
+          <div id="gift-image"></div>
+
+          <h2 id="gift-name"></h2>
+
+          <p id="gift-description"></p>
+
+          <button id="close-result">
+            GUARDAR PRESENTE
+          </button>
+
+        </div>
+
+      </dialog>
+
+      <!-- COLEÇÃO -->
+      <section id="collection-panel" class="hidden">
+
+        <h2>MEUS PRESENTES</h2>
+
+        <p>Pequenas surpresas que encontrei...</p>
+
+        <div id="collection-grid"></div>
+        <p id="collection-hint" class="hidden" role="status"></p>
+
+        <button id="close-collection">
+          VOLTAR
+        </button>
+
+      </section>
+
+    </section>
+
+      <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-dialog-title">
+        <h2 id="shop-dialog-title"></h2>
+        <div id="shop-photo" class="shop-photo hidden">
+          <span aria-hidden="true">🌷</span>
+        </div>
+        <div id="shop-astra-track" class="shop-astra-track hidden" aria-hidden="true">
+          <span class="shop-astra-car">🚗</span>
+          <span class="shop-astra-garage"></span>
+          <span class="shop-astra-tulip">🌷</span>
+        </div>
+        <p id="shop-dialog-text" aria-live="polite"></p>
+        <button id="shop-drive-astra" class="hidden" type="button"></button>
+        <button id="shop-play-record" class="hidden" type="button"></button>
+        <button id="shop-use-key" class="hidden" type="button">USAR CHAVE DOURADA</button>
+        <form method="dialog">
+          <button>VOLTAR À LOJA</button>
+        </form>
+      </dialog>
+
+      <dialog id="heart-dialog" aria-labelledby="heart-title">
+        <div class="stitched-heart" aria-hidden="true">♥</div>
+        <h2 id="heart-title">Meu coração</h2>
+        <p>Costurei um lugarzinho pra você aqui.</p>
+        <form method="dialog">
+          <button id="heart-close" autofocus>VOLTAR AOS PRESENTES</button>
+        </form>
+      </dialog>
+
+
+
+  </main>
+
+  <script src="js/gifts.js"></script>
+  <script src="js/machine.js"></script>
+  <script src="js/shop.js"></script>
+</body>
+
+</html>

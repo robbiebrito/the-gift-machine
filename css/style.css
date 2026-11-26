@@ -1,0 +1,1095 @@
+/* ==========================
+   CONFIGURAÇÕES GERAIS
+========================== */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: #f5e6d3;
+  font-family: monospace;
+  color: #754b42;
+}
+
+.game-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 15px;
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================
+   TELA INICIAL
+========================== */
+
+#start-screen {
+  width: 100%;
+  max-width: 600px;
+}
+
+h1 {
+  font-size: clamp(22px, 5vw, 36px);
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  margin-bottom: 35px;
+}
+
+.game-container:has(> #shop-screen:not(.hidden)) {
+  min-height: 100dvh;
+  padding: 0;
+  background: #452b32;
+}
+
+#shop-screen {
+  --shop-ratio: 2 / 3;
+  width: min(100%, 430px, calc(100vh * var(--shop-ratio)));
+  width: min(100%, 430px, calc(100dvh * var(--shop-ratio)));
+}
+
+.shop-scene {
+  position: relative;
+  aspect-ratio: var(--shop-ratio);
+  background: #754b42;
+}
+
+.shop-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.shop-new-gift {
+  animation: shop-gift-glow 900ms ease-out;
+}
+
+@keyframes shop-gift-glow {
+  30% { filter: drop-shadow(0 0 6px #ffcf78) brightness(1.3); }
+}
+
+.shop-tap-ripple {
+  position: fixed;
+  z-index: 120;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #fff5e9;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #53342e55;
+  pointer-events: none;
+  opacity: .45;
+  animation: shop-tap 340ms ease-out both;
+}
+
+.shop-tap-ripple-active {
+  border-color: #ffe0a2;
+  box-shadow: 0 0 5px #f5c56b88;
+  opacity: .8;
+}
+
+@keyframes shop-tap {
+  from { transform: translate(-50%, -50%) scale(.65); }
+  to { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
+}
+
+@keyframes shop-tap-fade {
+  to { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-tap-ripple {
+    transform: translate(-50%, -50%);
+    animation-name: shop-tap-fade;
+  }
+}
+
+button.shop-spot {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff5e9;
+}
+
+.shop-spot:focus-visible,
+.shop-spot:hover {
+  outline: 2px dashed #fff5e9;
+  outline-offset: -2px;
+}
+
+button.shop-spot:hover {
+  background: transparent;
+}
+
+.shop-label {
+  z-index: 1;
+  padding: 4px 6px;
+  background: #53342e;
+  font-size: clamp(10px, 3vw, 13px);
+  line-height: 1.2;
+}
+
+.shop-machine {
+  inset: 21% 49% 23% 3%;
+}
+
+.shop-shelf {
+  inset: 4% 68% 80% 5%;
+}
+
+.shop-shelf-car {
+  position: absolute;
+  bottom: 1.5em;
+  font-size: clamp(22px, 7vw, 34px);
+  line-height: 1;
+}
+
+button.shop-polaroid {
+  inset: 36% 67% 50% 15%;
+  z-index: 1;
+}
+
+.shop-turntable {
+  inset: 24% 11% 60% 69%;
+}
+
+.shop-tools {
+  position: fixed;
+  z-index: 10;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  width: min(calc(100% - 16px), 430px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+button.shop-tool {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid #754b42;
+  border-radius: 50%;
+  background: #53342e;
+  font-size: 22px;
+  line-height: 1;
+  pointer-events: auto;
+}
+
+button.shop-tool:hover {
+  background: #754b42;
+}
+
+.shop-prop,
+.shop-record {
+  position: absolute;
+  font-size: clamp(19px, 6vw, 29px);
+  line-height: 1;
+}
+
+.shop-prop {
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.shop-key { top: 42%; left: 57%; }
+.shop-sweets { top: 42%; left: 64%; }
+.shop-rose { top: 77%; left: 54%; }
+
+.shop-record {
+  bottom: 24%;
+}
+
+.shop-chair {
+  inset: 51% 5% 18% 56%;
+}
+
+.shop-window {
+  inset: 3% 35% 79% 35%;
+}
+
+.shop-photo-print {
+  position: absolute;
+  inset: 10% 22%;
+  display: grid;
+  place-items: center;
+  border: 2px solid #fff5e9;
+  border-bottom-width: 6px;
+  background: #bd8580;
+  transform: rotate(4deg);
+}
+
+.shop-bear {
+  position: absolute;
+  bottom: 28%;
+  font-size: clamp(32px, 12vw, 57px);
+  line-height: 1;
+}
+
+.shop-dialog {
+  width: min(calc(100% - 32px), 350px);
+  max-height: 85dvh;
+  margin: auto;
+  padding: 18px;
+  border: 4px solid #754b42;
+  background: #fff5e9;
+  color: inherit;
+  box-shadow: 5px 5px 0 #bd8580;
+}
+
+.shop-dialog::backdrop {
+  background: rgba(45, 27, 25, .78);
+}
+
+.shop-dialog h2 {
+  font-size: 18px;
+}
+
+.shop-dialog p {
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.shop-dialog form {
+  margin-top: 8px;
+}
+
+.shop-photo {
+  position: relative;
+  width: min(100%, 165px);
+  aspect-ratio: 2 / 3;
+  margin: 12px auto;
+  padding: 6px 6px 18px;
+  background: #fff;
+  box-shadow: 2px 2px 0 #bd8580;
+}
+
+.shop-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: sepia(.65);
+}
+
+.shop-photo span {
+  position: absolute;
+  top: 25%;
+  left: 45%;
+  font-size: 17px;
+}
+
+.shop-astra-track {
+  --car-position: 12%;
+  position: relative;
+  height: 94px;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 3px solid #754b42;
+  background: linear-gradient(#9e746a 56%, #53342e 56%);
+}
+
+.shop-astra-track[data-step="1"] {
+  --car-position: 37%;
+}
+
+.shop-astra-track[data-step="2"],
+.shop-astra-track[data-step="3"] {
+  --car-position: 61%;
+}
+
+.shop-astra-car {
+  position: absolute;
+  bottom: 16px;
+  left: var(--car-position);
+  z-index: 1;
+  font-size: 28px;
+  transform: translateX(-50%) scaleX(-1);
+}
+
+.shop-astra-garage {
+  position: absolute;
+  right: 7%;
+  bottom: 24px;
+  width: 21%;
+  height: 49%;
+  border: 4px solid #bd8580;
+  background: #3d252b;
+}
+
+.shop-astra-track[data-step="3"]::after {
+  content: "";
+  position: absolute;
+  inset: 38% 0 16% 64%;
+  background: linear-gradient(90deg, #f5c56b, #f5c56b33);
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+}
+
+.shop-astra-tulip {
+  display: none;
+  position: absolute;
+  right: 5%;
+  bottom: 22px;
+  z-index: 1;
+  font-size: 20px;
+}
+
+.shop-astra-track[data-step="3"] .shop-astra-tulip {
+  display: block;
+}
+
+button {
+  background: #754b42;
+  color: white;
+  border: 3px solid #53342e;
+  padding: 12px 18px;
+  font-family: monospace;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #53342e;
+}
+
+/* ==========================
+   TELA DE DIÁLOGO
+========================== */
+
+#dialogue-screen {
+  position: relative;
+  width: 100%;
+  max-width: 850px;
+  min-height: 420px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+}
+
+/* ILUSTRAÇÃO À ESQUERDA */
+
+.scene-illustration {
+  width: 60%;
+  height: 380px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.scene-illustration img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* CAIXA DE DIÁLOGO À DIREITA */
+
+.dialogue-box {
+  position: relative;
+  z-index: 2;
+  width: 48%;
+  margin-left: -8%;
+  background: #fff5e9;
+  border: 3px solid #754b42;
+  padding: 22px 48px 22px 20px;
+  text-align: left;
+  box-shadow: 4px 4px 0 #bd8580;
+}
+
+.dialogue-box h2 {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.dialogue-box p {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+/* SETINHA DE CONTINUAR */
+
+.next-button {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #9b6d60;
+  font-size: 23px;
+  padding: 5px;
+  cursor: pointer;
+
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.2s ease;
+}
+
+.next-button:hover {
+  background: transparent;
+  color: #754b42;
+  transform: translateX(4px);
+}
+
+/* ==========================
+   TELA DA MÁQUINA
+========================== */
+
+#machine-screen {
+  width: 100%;
+  max-width: 700px;
+}
+
+#machine-placeholder {
+  margin-top: 30px;
+  padding: 60px 15px;
+  background: #e99b9b;
+  border: 5px solid #754b42;
+}
+
+/* ==========================
+   RESPONSIVIDADE - MOBILE
+========================== */
+
+@media (max-width: 600px) {
+
+  .game-container {
+    padding: 20px 12px;
+  }
+
+  /* Diálogo em coluna */
+
+  #dialogue-screen {
+    flex-direction: column;
+    min-height: auto;
+    padding: 10px;
+  }
+
+  /* Ilustração em cima */
+
+  .scene-illustration {
+    width: 100%;
+    height: 260px;
+    justify-content: center;
+  }
+
+  /* Caixa embaixo */
+
+  .dialogue-box {
+    width: 94%;
+    margin: -20px auto 0;
+    padding: 17px 45px 17px 17px;
+  }
+
+  .dialogue-box h2 {
+    font-size: 16px;
+  }
+
+  .dialogue-box p {
+    font-size: 12px;
+  }
+
+  .next-button {
+    font-size: 21px;
+  }
+}
+
+
+/* ==========================
+   VENDING MACHINE
+========================== */
+
+#machine-screen {
+  width: 100%;
+  max-width: 520px;
+  min-height: 90dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.machine-header {
+  margin-bottom: 5px;
+}
+
+.machine-header p {
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+#collection-counter {
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+/* CORPO DA MÁQUINA */
+
+.vending-machine {
+  width: 100%;
+  max-width: 390px;
+  background: #bd8580;
+  border: 5px solid #754b42;
+  padding: 12px;
+  box-shadow: 7px 7px 0 #53342e;
+}
+
+/* VITRINE */
+
+.machine-display {
+  background: #fff5e9;
+  border: 4px solid #754b42;
+  padding: 12px;
+}
+
+.machine-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+/* NOVE ESPAÇOS */
+
+.machine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+.machine-slot {
+  aspect-ratio: 1;
+  background: #e9d4c0;
+  border: 3px solid #bd8580;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 25px;
+  color: #754b42;
+  overflow: hidden;
+}
+
+.machine-slot.locked {
+  background: #e2c9b8;
+}
+
+.machine-slot.unlocked {
+  background: #fff5e9;
+}
+
+.machine-slot img {
+  width: 85%;
+  height: 85%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* CONTROLES */
+
+.machine-controls {
+  background: #e9b4a5;
+  border: 3px solid #754b42;
+  padding: 14px 8px;
+  margin-top: 12px;
+}
+
+.machine-controls p {
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+#draw-button {
+  width: 90%;
+  padding: 14px 8px;
+  font-weight: bold;
+  box-shadow: 3px 3px 0 #53342e;
+}
+
+#draw-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* COMPARTIMENTO DE RETIRADA */
+
+.machine-dispenser {
+  height: 38px;
+  width: 70%;
+  margin: 12px auto 0;
+  background: #754b42;
+  border: 3px solid #53342e;
+  color: #fff5e9;
+  font-size: 22px;
+}
+
+/* COLEÇÃO */
+
+#collection-button {
+  margin-top: 5px;
+}
+
+#collection-panel {
+  width: 100%;
+  background: #fff5e9;
+  border: 3px solid #754b42;
+  padding: 20px;
+}
+
+#collection-panel h2 {
+  margin-bottom: 10px;
+}
+
+#collection-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.collection-item {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid #bd8580;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  overflow: hidden;
+}
+
+.collection-item.locked {
+  background: #e9d4c0;
+  font-size: 25px;
+}
+
+.collection-item.unlocked {
+  background: #fff;
+}
+
+.collection-item img {
+  width: 75%;
+  height: 70%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.collection-item-name {
+  font-size: 9px;
+}
+
+button.collection-item {
+  width: 100%;
+  color: inherit;
+}
+
+button.collection-item:hover,
+button.collection-item[aria-pressed="true"] {
+  background: #fff5e9;
+  border-color: #754b42;
+}
+
+.collection-interactive-cell {
+  position: relative;
+  min-width: 0;
+}
+
+.collection-letter {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 2px;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.bear-lock {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  font-size: 14px;
+}
+
+#collection-hint {
+  max-width: 400px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+#heart-dialog {
+  width: min(calc(100% - 32px), 350px);
+  margin: auto;
+  padding: 24px 18px;
+  border: 5px solid #754b42;
+  background: #fff5e9;
+  color: inherit;
+  box-shadow: 6px 6px 0 #bd8580;
+}
+
+#heart-dialog::backdrop {
+  background: rgba(45, 27, 25, 0.78);
+}
+
+#heart-dialog p {
+  margin: 12px 0 20px;
+}
+
+.stitched-heart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 130px;
+  height: 115px;
+  margin: 0 auto 12px;
+  font: 120px/0.9 Georgia, serif;
+  color: #a93949;
+}
+
+.stitched-heart::after {
+  content: "";
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  width: 34px;
+  border-top: 3px dashed #fff5e9;
+  transform: translateX(-50%) rotate(-25deg);
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+  #machine-screen {
+    min-height: calc(100dvh - 40px);
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .vending-machine {
+    width: min(100%, 390px);
+  }
+
+  .machine-grid {
+    gap: 7px;
+  }
+
+  .machine-slot {
+    font-size: 22px;
+  }
+}
+
+
+/* ==========================
+   CAMADA DA CARTA
+========================== */
+
+#machine-screen {
+  position: relative;
+}
+
+#gift-overlay {
+  width: min(100%, 400px);
+  max-width: 100%;
+  margin: auto;
+  border: 0;
+  padding: 20px;
+  background: transparent;
+  color: inherit;
+}
+
+#gift-overlay::backdrop {
+  background: rgba(45, 27, 25, 0.78);
+}
+
+/* CARTA FECHADA */
+
+.gift-card-closed {
+  width: 100%;
+  max-width: 300px;
+  min-height: 390px;
+  margin: auto;
+
+  background: #fff5e9;
+  border: 5px solid #754b42;
+  color: inherit;
+
+  box-shadow: 8px 8px 0 #bd8580;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  padding: 25px;
+  cursor: pointer;
+
+}
+
+.card-decoration {
+  font-size: 30px;
+  margin-bottom: 25px;
+}
+
+.gift-card-closed:hover {
+  background: #fff5e9;
+}
+
+.card-seal {
+  width: 85px;
+  height: 85px;
+
+  margin: 35px 0;
+
+  background: #bd8580;
+  border: 4px solid #754b42;
+  border-radius: 50%;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  color: white;
+  font-size: 35px;
+}
+
+.gift-card-closed > span:not(.card-decoration, .card-seal) {
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.card-instruction {
+  margin-top: 30px;
+  color: #bd8580;
+}
+
+
+/* CARTA ABERTA */
+
+.gift-card-open {
+  width: 100%;
+  max-width: 360px;
+  margin: auto;
+
+  max-height: 85dvh;
+  overflow-y: auto;
+
+  background: #fff5e9;
+  border: 5px solid #754b42;
+
+  padding: 25px 20px;
+
+  box-shadow: 8px 8px 0 #bd8580;
+
+  text-align: center;
+
+}
+
+.card-top {
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+#gift-image {
+  width: 150px;
+  height: 150px;
+  margin: auto;
+  display: grid;
+  place-items: center;
+}
+
+#gift-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.gift-icon {
+  font-size: clamp(24px, 7vw, 44px);
+}
+
+#gift-image .gift-icon {
+  font-size: 72px;
+}
+
+#gift-name {
+  margin: 15px 0;
+  font-size: 20px;
+}
+
+#gift-description {
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 25px;
+}
+
+#close-result {
+  width: 100%;
+}
+
+
+/* BOTÃO DA COLEÇÃO */
+
+#machine-screen {
+  position: relative;
+}
+
+.collection-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 5;
+  padding: 10px;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* TELA DA COLEÇÃO */
+
+#collection-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+
+  background: #f5e6d3;
+  padding: 35px 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+#collection-panel.hidden {
+  display: none !important;
+}
+
+#collection-grid {
+  width: 100%;
+  max-width: 400px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+#collection-panel h2 {
+  margin-bottom: 10px;
+}
+
+#close-collection {
+  margin-top: 20px;
+}
+
+/* LUZES DA MÁQUINA */
+
+.machine-lights {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  padding: 10px;
+}
+
+.machine-light {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f5c56b;
+  box-shadow: 0 0 7px #f5c56b;
+
+  animation: light-blink 2s infinite alternate;
+}
+
+.machine-light:nth-child(2) {
+  animation-delay: .4s;
+}
+
+.machine-light:nth-child(3) {
+  animation-delay: .8s;
+}
+
+.machine-light:nth-child(4) {
+  animation-delay: 1.2s;
+}
+
+.machine-light:nth-child(5) {
+  animation-delay: 1.6s;
+}
+
+@keyframes light-blink {
+  from {
+    opacity: .35;
+    box-shadow: 0 0 2px #f5c56b;
+  }
+
+  to {
+    opacity: 1;
+    box-shadow: 0 0 12px #f5c56b;
+  }
+}
+
+.drawing .machine-light {
+  opacity: .35;
+  animation: draw-light 180ms ease var(--draw-delay, 0ms);
+}
+
+.machine-light:nth-child(2) { --draw-delay: 70ms; }
+.machine-light:nth-child(3) { --draw-delay: 140ms; }
+.machine-light:nth-child(4) { --draw-delay: 210ms; }
+.machine-light:nth-child(5) { --draw-delay: 280ms; }
+
+.drawing .machine-display {
+  animation: draw-display 500ms ease;
+}
+
+.collection-complete:not(.drawing) .machine-light {
+  animation: none;
+  opacity: 1;
+  box-shadow: 0 0 12px #f5c56b;
+}
+
+@keyframes draw-light {
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 14px #f5c56b;
+  }
+}
+
+@keyframes draw-display {
+  50% {
+    box-shadow: inset 0 0 24px #f5c56b;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .machine-light,
+  .drawing .machine-light,
+  .drawing .machine-display {
+    animation: none;
+  }
+}

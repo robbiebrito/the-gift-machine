@@ -1,0 +1,110 @@
+
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
+const { randomInt } = require("crypto");
+const cors = require("cors");
+
+const app = express();
+app.use(cors({
+  origin: "http://127.0.0.1:5500"
+}));
+
+const PORT = 3000;
+
+
+app.use(express.json());
+
+// Arquivo que guarda a coleção
+const database = path.join(__dirname, "collection.json");
+
+// Catálogo de presentes
+const presents = [
+  "mensagem_garrafa",
+  "bussola", // Identificador persistido do ursinho com fechadura.
+  "rosa_redoma",
+  "alfajor",
+  "mini_astra",
+  "mascara_opera", // Identificador persistido do disco de vinil.
+  "chave_dourada",
+  "amuleto",
+  "polaroid"
+];
+
+// Lê a coleção salva
+function getCollection() {
+  if (!fs.existsSync(database)) {
+    return { draws: [] };
+  }
+
+  return JSON.parse(fs.readFileSync(database, "utf8"));
+}
+
+// Salva a coleção
+function saveCollection(collection) {
+  fs.writeFileSync(
+    database,
+    JSON.stringify(collection, null, 2)
+  );
+}
+
+// Consulta a coleção
+app.get("/api/collection", (req, res) => {
+  const collection = getCollection();
+
+  res.json({
+    draws: collection.draws,
+    total: collection.draws.length,
+    remaining: presents.length - collection.draws.length,
+    completed: collection.draws.length === presents.length
+  });
+});
+
+// Realiza um sorteio
+app.post("/api/draw", (req, res) => {
+  const collection = getCollection();
+
+  // Presentes que ainda não foram recebidos
+  const available = presents.filter(id =>
+    !collection.draws.some(draw => draw.giftId === id)
+  );
+
+  // Verifica se terminou a coleção
+  if (available.length === 0) {
+    return res.status(409).json({
+      message: "Você já encontrou todos os presentes!",
+      completed: true
+    });
+  }
+
+  // Sorteia um presente disponível
+  const index = randomInt(available.length);
+  const giftId = available[index];
+
+  // Registra o presente
+  collection.draws.push({
+    giftId,
+    drawnAt: new Date().toISOString()
+  });
+
+  saveCollection(collection);
+
+  res.json({
+    giftId,
+    draws: collection.draws,
+    total: collection.draws.length,
+    remaining: presents.length - collection.draws.length,
+    completed: collection.draws.length === presents.length
+  });
+});
+
+// Servir o frontend e a API na mesma origem
+const publicRoot = path.join(__dirname, "..");
+app.get(["/", "/index.html"], (req, res) => res.sendFile(path.join(publicRoot, "index.html")));
+for (const directory of ["assets", "css", "js"]) {
+  app.use(`/${directory}`, express.static(path.join(publicRoot, directory)));
+}
+
+app.listen(PORT, () => {
+  console.log(`The Gift Machine: http://localhost:${PORT}`);
+});
