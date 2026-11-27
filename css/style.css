@@ -8,11 +8,35 @@
   box-sizing: border-box;
 }
 
+@font-face {
+  font-family: "Pixelify Sans";
+  src: url("../assets/fonts/PixelifySans.ttf") format("truetype");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
 body {
+  --art-ratio: 9 / 16;
+  --art-max-width: 450px;
+  --portrait-art: url("../assets/backgrounds/background.png");
   min-height: 100vh;
   background: #f5e6d3;
-  font-family: monospace;
+  font-family: "Pixelify Sans", monospace;
+  font-size: 18px;
   color: #754b42;
+}
+
+#shop-screen,
+body:has(#machine-screen:not(.hidden)),
+.game-container img {
+  image-rendering: pixelated;
+}
+
+body:has(#machine-screen:not(.hidden)) {
+  background-image: var(--portrait-art);
+  background-position: center;
+  background-size: min(100%, var(--art-max-width), calc(100dvh * var(--art-ratio))) auto;
+  background-repeat: no-repeat;
 }
 
 .game-container {
@@ -49,26 +73,40 @@ h1 {
 
 .game-container:has(> #shop-screen:not(.hidden)) {
   min-height: 100dvh;
-  padding: 0;
-  background: #452b32;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 #shop-screen {
-  --shop-ratio: 2 / 3;
-  width: min(100%, 430px, calc(100vh * var(--shop-ratio)));
-  width: min(100%, 430px, calc(100dvh * var(--shop-ratio)));
+  --shop-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, var(--art-max-width), calc(var(--shop-height) * var(--art-ratio)));
+  aspect-ratio: var(--art-ratio);
+  container-type: inline-size;
+  background: #fff var(--portrait-art) center / contain no-repeat;
 }
 
 .shop-scene {
   position: relative;
-  aspect-ratio: var(--shop-ratio);
-  background: #754b42;
+  /* Preserve the placement of the objects within the original portrait framing. */
+  width: 80%;
+  aspect-ratio: 2 / 3;
 }
 
-.shop-art {
-  display: block;
-  width: 100%;
-  height: 100%;
+@media (max-width: 600px) and (max-aspect-ratio: 9/16) {
+  #shop-screen {
+    --art-available-width: calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    /* Limit the side crop on especially tall screens. */
+    --shop-frame-height: min(var(--shop-height), calc(var(--art-available-width) / 0.44));
+    width: min(100%, calc(var(--shop-frame-height) * var(--art-ratio)));
+    height: var(--shop-frame-height);
+    background-size: auto 100%;
+  }
+
+  .shop-scene {
+    width: min(100%, calc(var(--shop-frame-height) * var(--art-ratio) * 0.8));
+  }
 }
 
 .shop-new-gift {
@@ -125,22 +163,12 @@ button.shop-spot {
   color: #fff5e9;
 }
 
-.shop-spot:focus-visible,
-.shop-spot:hover {
-  outline: 2px dashed #fff5e9;
-  outline-offset: -2px;
+button.shop-spot:focus:not(:focus-visible) {
+  outline: none;
 }
 
 button.shop-spot:hover {
   background: transparent;
-}
-
-.shop-label {
-  z-index: 1;
-  padding: 4px 6px;
-  background: #53342e;
-  font-size: clamp(10px, 3vw, 13px);
-  line-height: 1.2;
 }
 
 .shop-machine {
@@ -154,7 +182,7 @@ button.shop-spot:hover {
 .shop-shelf-car {
   position: absolute;
   bottom: 1.5em;
-  font-size: clamp(22px, 7vw, 34px);
+  font-size: clamp(16px, 5.6cqw, 34px);
   line-height: 1;
 }
 
@@ -168,15 +196,13 @@ button.shop-polaroid {
 }
 
 .shop-tools {
-  position: fixed;
+  position: absolute;
   z-index: 10;
-  top: max(8px, env(safe-area-inset-top));
-  left: 50%;
+  inset: 8px 8px auto;
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
-  width: min(calc(100% - 16px), 430px);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -198,24 +224,61 @@ button.shop-tool:hover {
   background: #754b42;
 }
 
-.shop-prop,
-.shop-record {
+.shop-collection-button {
+  min-height: 44px;
+  margin-right: auto;
+  padding: 6px 10px;
+  font-size: 13px;
+  pointer-events: auto;
+}
+
+button.shop-tool[aria-pressed="true"] {
+  border-color: #ffcf78;
+  outline: 2px solid #ffcf78;
+  outline-offset: 2px;
+}
+
+#shop-key-status {
   position: absolute;
-  font-size: clamp(19px, 6vw, 29px);
-  line-height: 1;
+  top: calc(100% + 8px);
+  right: 0;
+  max-width: 100%;
+  font-size: 16px;
+}
+
+#shop-key-status:not(:empty) {
+  padding: 6px 8px;
+  background: #53342e;
+  color: #fff5e9;
 }
 
 .shop-prop {
+  position: absolute;
+  font-size: clamp(12px, 4.8cqw, 29px);
+  line-height: 1;
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-.shop-key { top: 42%; left: 57%; }
-.shop-sweets { top: 42%; left: 64%; }
-.shop-rose { top: 77%; left: 54%; }
+.shop-prop img {
+  display: block;
+  width: 1.5em;
+  height: 1.5em;
+  object-fit: contain;
+}
+.shop-sweets { top: 37%; left: 61%; }
+.shop-rose { top: 31%; left: 95%; }
+.shop-rose img {
+  width: 3em;
+  height: 3em;
+}
 
 .shop-record {
-  bottom: 24%;
+  position: absolute;
+  bottom: 37%;
+  width: 100%;
+  height: auto;
+  transform: translateY(50%);
 }
 
 .shop-chair {
@@ -224,6 +287,39 @@ button.shop-tool:hover {
 
 .shop-window {
   inset: 3% 35% 79% 35%;
+}
+
+.shop-cat {
+  top: 90%;
+  left: 24%;
+  width: 28%;
+  height: 14%;
+}
+
+.shop-cat-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  z-index: 2;
+  padding: 3px 8px;
+  border: 1px solid #754b42;
+  background: #fff5e9;
+  color: #53342e;
+  font-size: 18px;
+  box-shadow: 2px 2px 0 #53342e40;
+  pointer-events: none;
+}
+
+.shop-cat-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 40%;
+  width: 6px;
+  height: 5px;
+  background: inherit;
+  border-right: 1px solid #754b42;
+  border-bottom: 1px solid #754b42;
+  transform: skew(-35deg);
 }
 
 .shop-photo-print {
@@ -240,7 +336,7 @@ button.shop-tool:hover {
 .shop-bear {
   position: absolute;
   bottom: 28%;
-  font-size: clamp(32px, 12vw, 57px);
+  font-size: clamp(22px, 9.6cqw, 57px);
   line-height: 1;
 }
 
@@ -249,10 +345,10 @@ button.shop-tool:hover {
   max-height: 85dvh;
   margin: auto;
   padding: 18px;
-  border: 4px solid #754b42;
+  border: 2px solid #754b42;
   background: #fff5e9;
   color: inherit;
-  box-shadow: 5px 5px 0 #bd8580;
+  box-shadow: 3px 3px 0 #bd8580;
 }
 
 .shop-dialog::backdrop {
@@ -260,7 +356,7 @@ button.shop-tool:hover {
 }
 
 .shop-dialog h2 {
-  font-size: 18px;
+  font-size: 24px;
 }
 
 .shop-dialog p {
@@ -360,7 +456,8 @@ button {
   color: white;
   border: 3px solid #53342e;
   padding: 12px 18px;
-  font-family: monospace;
+  font-family: inherit;
+  font-size: 16px;
   cursor: pointer;
 }
 
@@ -411,20 +508,20 @@ button:hover {
   width: 48%;
   margin-left: -8%;
   background: #fff5e9;
-  border: 3px solid #754b42;
+  border: 2px solid #754b42;
   padding: 22px 48px 22px 20px;
   text-align: left;
-  box-shadow: 4px 4px 0 #bd8580;
+  box-shadow: 3px 3px 0 #bd8580;
 }
 
 .dialogue-box h2 {
-  font-size: 18px;
+  font-size: 24px;
   margin-bottom: 10px;
 }
 
 .dialogue-box p {
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 20px;
+  line-height: 1.4;
   margin: 0;
 }
 
@@ -503,11 +600,11 @@ button:hover {
   }
 
   .dialogue-box h2 {
-    font-size: 16px;
+    font-size: 22px;
   }
 
   .dialogue-box p {
-    font-size: 12px;
+    font-size: 18px;
   }
 
   .next-button {
@@ -536,7 +633,7 @@ button:hover {
 }
 
 .machine-header p {
-  font-size: 12px;
+  font-size: 16px;
   margin-top: 7px;
 }
 
@@ -565,7 +662,7 @@ button:hover {
 }
 
 .machine-label {
-  font-size: 11px;
+  font-size: 15px;
   letter-spacing: 2px;
   margin-bottom: 12px;
 }
@@ -615,7 +712,7 @@ button:hover {
 }
 
 .machine-controls p {
-  font-size: 12px;
+  font-size: 16px;
   margin-bottom: 12px;
 }
 
@@ -696,7 +793,7 @@ button:hover {
 }
 
 .collection-item-name {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 button.collection-item {
@@ -704,49 +801,19 @@ button.collection-item {
   color: inherit;
 }
 
-button.collection-item:hover,
-button.collection-item[aria-pressed="true"] {
+button.collection-item:hover {
   background: #fff5e9;
   border-color: #754b42;
-}
-
-.collection-interactive-cell {
-  position: relative;
-  min-width: 0;
-}
-
-.collection-letter {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  min-width: 28px;
-  min-height: 28px;
-  padding: 2px;
-  font-size: 14px;
-  line-height: 1;
-}
-
-.bear-lock {
-  position: absolute;
-  right: 5px;
-  top: 5px;
-  font-size: 14px;
-}
-
-#collection-hint {
-  max-width: 400px;
-  font-size: 12px;
-  line-height: 1.5;
 }
 
 #heart-dialog {
   width: min(calc(100% - 32px), 350px);
   margin: auto;
   padding: 24px 18px;
-  border: 5px solid #754b42;
+  border: 2px solid #754b42;
   background: #fff5e9;
   color: inherit;
-  box-shadow: 6px 6px 0 #bd8580;
+  box-shadow: 3px 3px 0 #bd8580;
 }
 
 #heart-dialog::backdrop {
@@ -832,10 +899,10 @@ button.collection-item[aria-pressed="true"] {
   margin: auto;
 
   background: #fff5e9;
-  border: 5px solid #754b42;
+  border: 2px solid #754b42;
   color: inherit;
 
-  box-shadow: 8px 8px 0 #bd8580;
+  box-shadow: 3px 3px 0 #bd8580;
 
   display: flex;
   flex-direction: column;
@@ -875,7 +942,7 @@ button.collection-item[aria-pressed="true"] {
 }
 
 .gift-card-closed > span:not(.card-decoration, .card-seal) {
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 1px;
 }
 
@@ -896,18 +963,18 @@ button.collection-item[aria-pressed="true"] {
   overflow-y: auto;
 
   background: #fff5e9;
-  border: 5px solid #754b42;
+  border: 2px solid #754b42;
 
   padding: 25px 20px;
 
-  box-shadow: 8px 8px 0 #bd8580;
+  box-shadow: 3px 3px 0 #bd8580;
 
   text-align: center;
 
 }
 
 .card-top {
-  font-size: 11px;
+  font-size: 16px;
   letter-spacing: 2px;
   margin-bottom: 20px;
 }
@@ -935,14 +1002,34 @@ button.collection-item[aria-pressed="true"] {
   font-size: 72px;
 }
 
+#gift-overlay.gift-preview {
+  width: min(100%, 720px);
+  padding: clamp(12px, 4vw, 20px);
+}
+
+.gift-preview .gift-card-open {
+  max-width: none;
+}
+
+.gift-preview #gift-image {
+  width: min(100%, 480px, 55dvh);
+  height: auto;
+  aspect-ratio: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.gift-preview #gift-image .gift-icon {
+  font-size: clamp(72px, min(36vw, 34dvh), 240px);
+}
+
 #gift-name {
   margin: 15px 0;
   font-size: 20px;
 }
 
 #gift-description {
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 18px;
+  line-height: 1.35;
   margin-bottom: 25px;
 }
 
@@ -963,7 +1050,7 @@ button.collection-item[aria-pressed="true"] {
   right: 0;
   z-index: 5;
   padding: 10px;
-  font-size: 10px;
+  font-size: 16px;
   letter-spacing: 1px;
 }
 

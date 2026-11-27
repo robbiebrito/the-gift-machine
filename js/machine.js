@@ -114,11 +114,10 @@ const giftImage = document.getElementById("gift-image");
 const giftName = document.getElementById("gift-name");
 const giftDescription = document.getElementById("gift-description");
 
-const collectionButton = document.getElementById("collection-button");
+const collectionButtons = document.querySelectorAll("[data-open-collection]");
 
 const collectionPanel = document.getElementById("collection-panel");
 const collectionGrid = document.getElementById("collection-grid");
-const collectionHint = document.getElementById("collection-hint");
 const heartDialog = document.getElementById("heart-dialog");
 
 const closeResult = document.getElementById("close-result");
@@ -214,6 +213,7 @@ async function loadCollection() {
 
 function updateMachine(data) {
   currentCollection = data.draws;
+  heartCollected = data.heartCollected === true;
   updateShop();
   collectionNeedsRefresh = false;
   vendingMachine.classList.toggle("collection-complete", data.completed);
@@ -245,7 +245,7 @@ function updateMachine(data) {
   if (data.completed) {
 
     machineMessage.textContent =
-      "Coleção completa! O ursinho está esperando em Meus presentes. ♥";
+      "Coleção completa! O ursinho está esperando na loja. ♥";
 
     drawButton.disabled = true;
 
@@ -393,12 +393,13 @@ function revealGift(giftId, revisit = false) {
   giftImage.replaceChildren(createGiftVisual(gift));
 
   giftName.textContent = gift.name;
-  giftDescription.textContent = gift.description;
+  giftDescription.textContent = revisit ? (gift.collectionDescription ?? gift.description) : gift.description;
 
   // Mostra a carta fechada
+  giftOverlay.classList.toggle("gift-preview", revisit);
   giftCardClosed.classList.toggle("hidden", revisit);
   giftCardOpen.classList.toggle("hidden", !revisit);
-  closeResult.textContent = revisit ? "VOLTAR AOS PRESENTES" : "GUARDAR PRESENTE";
+  closeResult.textContent = revisit ? "VOLTAR AOS PRESENTES" : "PEGAR";
 
   // Abre a camada
   giftOverlay.showModal();
@@ -449,39 +450,9 @@ giftOverlay.addEventListener("close", () => {
 ========================== */
 
 function renderCollection() {
-
-  collectionGrid.innerHTML = "";
-  const canOpenHeart = hasCompleteCollection();
-  const instructions = "Arraste a chave até o ursinho ou selecione a chave e depois o ursinho.";
-  collectionHint.textContent = canOpenHeart ? instructions : "";
-  collectionHint.classList.toggle("hidden", !canOpenHeart);
-
-  let keySelected = false;
-  let keyItem;
-
-  function selectKey(selected) {
-    keySelected = selected;
-    keyItem.setAttribute("aria-pressed", String(selected));
-    collectionHint.textContent = selected
-      ? "Chave selecionada. Agora toque no ursinho."
-      : instructions;
-  }
-
-  function openHeart(bearItem) {
-    selectKey(false);
-    bearItem.focus();
-    showHeart();
-  }
-
-  Object.keys(gifts).forEach(id => {
-
-    const gift = gifts[id];
-
+  collectionGrid.replaceChildren();
+  Object.entries(gifts).forEach(([id, gift]) => {
     const received = hasGift(id);
-
-    const isKey = id === "chave_dourada";
-    const isBear = id === "bussola";
-    const interactive = canOpenHeart && (isKey || isBear);
     const item = document.createElement(received ? "button" : "div");
 
     item.className = received
@@ -499,73 +470,13 @@ function renderCollection() {
 
       item.append(createGiftVisual(gift), name);
 
-      if (isBear) {
-        const lock = document.createElement("span");
-        lock.className = "bear-lock";
-        lock.setAttribute("aria-hidden", "true");
-        lock.textContent = "🔒";
-        item.appendChild(lock);
-      }
-
-      if (!interactive) {
-        item.addEventListener("click", () => revealGift(id, true));
-      }
-
-      if (interactive && isKey) {
-        keyItem = item;
-        item.draggable = true;
-        item.setAttribute("aria-pressed", "false");
-        item.addEventListener("click", () => selectKey(!keySelected));
-        item.addEventListener("dragstart", event => {
-          event.dataTransfer.setData("text/plain", id);
-          event.dataTransfer.effectAllowed = "move";
-          selectKey(true);
-        });
-        item.addEventListener("dragend", () => selectKey(false));
-      }
-
-      if (interactive && isBear) {
-        item.addEventListener("click", () => {
-          if (keySelected) {
-            openHeart(item);
-          } else {
-            collectionHint.textContent = "O coração está trancado. Use a chave dourada.";
-          }
-        });
-        item.addEventListener("dragover", event => {
-          if (keySelected) event.preventDefault();
-        });
-        item.addEventListener("drop", event => {
-          event.preventDefault();
-          if (keySelected && event.dataTransfer.getData("text/plain") === "chave_dourada") {
-            openHeart(item);
-          }
-        });
-      }
-
+      item.addEventListener("click", () => revealGift(id, true));
     } else {
-
       item.textContent = "?";
-
     }
 
-    if (interactive) {
-      const cell = document.createElement("div");
-      cell.className = "collection-interactive-cell";
-      const letter = document.createElement("button");
-      letter.type = "button";
-      letter.className = "collection-letter";
-      letter.textContent = "✉";
-      letter.setAttribute("aria-label", `Reabrir carta: ${gift.name}`);
-      letter.addEventListener("click", () => revealGift(id, true));
-      cell.append(item, letter);
-      collectionGrid.appendChild(cell);
-    } else {
-      collectionGrid.appendChild(item);
-    }
-
+    collectionGrid.appendChild(item);
   });
-
 }
 
 
@@ -577,16 +488,19 @@ function renderCollection() {
 drawButton.addEventListener("click", drawGift);
 
 
-// Abrir coleção
-collectionButton.addEventListener("click", async () => {
+let collectionOpener;
 
-  collectionPanel.classList.remove("hidden");
+collectionButtons.forEach(button => {
+  button.addEventListener("click", async () => {
+    collectionOpener = button;
+    collectionPanel.classList.remove("hidden");
+    closeCollection.focus();
 
-  if (collectionNeedsRefresh && !isDrawing && !pendingDraw) {
-    drawButton.disabled = true;
-    await loadCollection();
-  }
-
+    if (collectionNeedsRefresh && !isDrawing && !pendingDraw) {
+      drawButton.disabled = true;
+      await loadCollection();
+    }
+  });
 });
 
 
@@ -594,6 +508,7 @@ collectionButton.addEventListener("click", async () => {
 closeCollection.addEventListener("click", () => {
 
   collectionPanel.classList.add("hidden");
+  collectionOpener?.focus();
 
 });
 

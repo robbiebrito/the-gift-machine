@@ -3,20 +3,20 @@ const scenes = [
   {
     number: "SCENE 01",
     image: "assets/scenes/scene-01.png",
-    title: "Salut!",
-    text: "Espero que esteja bem neste dia..."
+    title: "Robbie:",
+    text: "Salut! Espero que esteja bem neste dia..."
   },
   {
     number: "SCENE 02",
     image: "assets/scenes/scene-01.png",
-    title: "Sinto muito!",
-    text: "queria dizer que não encontrei tulipas vermelhas para você..."
+    title: "Robbie:",
+    text: "Queria dizer que não encontrei tulipas vermelhas para você, mas..."
   },
   {
     number: "SCENE 03",
     image: "assets/scenes/scene-01.png",
-    title: "Mas...",
-    text: "espero que esse presentinho te faça igualmente feliz...! XD"
+    title: "Robbie:",
+    text: "Espero que esse presentinho te faça igualmente feliz...!"
   }
 ];
 
@@ -31,17 +31,19 @@ const gifts = {
   bussola: {
     icon: "🧸",
     name: "Ursinho com fechadura",
-    description: "Muito fofo."
+    description: "Muito fofo...!"
   },
 
   rosa_redoma: {
     icon: "🥀",
-    name: "Rosa sob redoma",
-    description: "O que é especial merece ser cuidado."
+    image: "assets/gifts/rose.png",
+    name: "Rosa",
+    description: '"C’est le temps que tu as perdu pour ta rose qui fait ta rose si importante."'
   },
 
   alfajor: {
     icon: "🍫",
+    image: "assets/gifts/alfajor.png",
     name: "Alfajor",
     description: "Seu favorito!"
   },
@@ -61,7 +63,8 @@ const gifts = {
   chave_dourada: {
     icon: "🔑",
     name: "Chave dourada",
-    description: "Uma chave pequenininha. Hmmm... Para quê?"
+    description: "Uma chave pequenininha. Para você, se quiser.",
+    collectionDescription: "Uma chave pequenininha."
   },
 
   amuleto: {

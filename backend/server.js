@@ -49,15 +49,31 @@ function saveCollection(collection) {
 }
 
 // Consulta a coleção
-app.get("/api/collection", (req, res) => {
-  const collection = getCollection();
-
-  res.json({
+function collectionStatus(collection) {
+  const completed = presents.every(id => collection.draws.some(draw => draw.giftId === id));
+  return {
     draws: collection.draws,
     total: collection.draws.length,
     remaining: presents.length - collection.draws.length,
-    completed: collection.draws.length === presents.length
-  });
+    completed,
+    heartCollected: completed && collection.heartCollected === true
+  };
+}
+
+app.get("/api/collection", (req, res) => {
+  res.json(collectionStatus(getCollection()));
+});
+
+app.post("/api/collection/heart", (req, res) => {
+  const collection = getCollection();
+  const status = collectionStatus(collection);
+  if (!status.completed) return res.status(409).json(status);
+
+  if (!status.heartCollected) {
+    collection.heartCollected = true;
+    saveCollection(collection);
+  }
+  res.json(collectionStatus(collection));
 });
 
 // Realiza um sorteio
@@ -91,10 +107,7 @@ app.post("/api/draw", (req, res) => {
 
   res.json({
     giftId,
-    draws: collection.draws,
-    total: collection.draws.length,
-    remaining: presents.length - collection.draws.length,
-    completed: collection.draws.length === presents.length
+    ...collectionStatus(collection)
   });
 });
 

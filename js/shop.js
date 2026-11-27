@@ -1,23 +1,26 @@
 const shopScreen = document.getElementById("shop-screen");
-const shopArt = shopScreen.querySelector(".shop-art");
 const machineTitle = document.getElementById("machine-title");
 const backToShop = document.getElementById("back-to-shop");
-const heartClose = document.getElementById("heart-close");
+const shopHeart = document.getElementById("shop-heart");
+const shopKey = document.getElementById("shop-key");
+const shopKeyStatus = document.getElementById("shop-key-status");
 const shopMachine = document.getElementById("shop-machine");
 const shopPolaroid = document.getElementById("shop-polaroid");
 const shopTurntable = document.getElementById("shop-turntable");
 const shopRecord = document.getElementById("shop-record");
 const shopPlayRecord = document.getElementById("shop-play-record");
 const shopGiftProps = shopScreen.querySelectorAll("[data-shop-gift]");
+document.getElementById("shop-alfajor").append(createGiftVisual(gifts.alfajor));
+document.getElementById("shop-rose").append(createGiftVisual(gifts.rosa_redoma));
 const shopChair = document.getElementById("shop-chair");
-const shopChairLabel = document.getElementById("shop-chair-label");
 const shopBear = document.getElementById("shop-bear");
 const shopWindow = document.getElementById("shop-window");
+const shopCat = document.getElementById("shop-cat");
+const shopCatBubble = document.getElementById("shop-cat-bubble");
 const shopDialog = document.getElementById("shop-dialog");
 const shopDialogTitle = document.getElementById("shop-dialog-title");
 const shopDialogText = document.getElementById("shop-dialog-text");
 const shopPhoto = document.getElementById("shop-photo");
-const shopUseKey = document.getElementById("shop-use-key");
 const shopShelf = document.getElementById("shop-shelf");
 const shopShelfCar = document.getElementById("shop-shelf-car");
 const shopAstraTrack = document.getElementById("shop-astra-track");
@@ -28,15 +31,15 @@ recordAudio.preload = "none";
 let recordInserted = false;
 let photoExamined = false;
 let astraStep = 0;
+let heartCollected = false;
+let collectingHeart = false;
+let shopKeySelected = false;
 
-function updateShopAspectRatio() {
-  if (shopArt?.naturalWidth && shopArt.naturalHeight) {
-    shopScreen.style.setProperty("--shop-ratio", `${shopArt.naturalWidth} / ${shopArt.naturalHeight}`);
-  }
-}
-
-shopArt?.addEventListener("load", updateShopAspectRatio);
-updateShopAspectRatio();
+document.addEventListener("click", event => {
+  const showBubble = shopCat.contains(event.target);
+  shopCatBubble.classList.toggle("hidden", !showBubble);
+  shopCat.setAttribute("aria-expanded", String(showBubble));
+}, { capture: true });
 
 shopScreen.addEventListener("pointerdown", event => {
   if (!event.isPrimary || event.button !== 0) return;
@@ -66,14 +69,23 @@ function hasCompleteCollection() {
   return Object.keys(gifts).every(hasGift);
 }
 
+function selectShopKey(selected) {
+  shopKeySelected = selected;
+  shopKey.setAttribute("aria-pressed", String(selected));
+  shopKeyStatus.textContent = selected ? "Chave selecionada. Onde quer usar?" : "";
+}
+
 function updateShop() {
   const hasBear = hasGift("bussola");
+  if (heartCollected || !hasGift("chave_dourada")) selectShopKey(false);
+  shopHeart.classList.toggle("hidden", !heartCollected);
   shopBear.classList.toggle("hidden", !hasBear);
-  shopChairLabel.textContent = hasBear ? "Ursinho" : "Cadeira";
+  shopChair.setAttribute("aria-label", hasBear ? "Ursinho" : "Cadeira");
   shopShelfCar.classList.toggle("hidden", !hasGift("mini_astra"));
   shopWindow.classList.toggle("hidden", !photoExamined || !hasGift("polaroid"));
   shopGiftProps.forEach(prop => {
-    prop.classList.toggle("hidden", !hasGift(prop.dataset.shopGift));
+    const id = prop.dataset.shopGift;
+    prop.classList.toggle("hidden", !hasGift(id) || (id === "chave_dourada" && heartCollected));
   });
 }
 
@@ -96,11 +108,10 @@ function showShop(giftId) {
   }
 }
 
-function describeShopObject(title, description, { photo = false, key = false, astra = false, record = false } = {}) {
+function describeShopObject(title, description, { photo = false, astra = false, record = false } = {}) {
   shopDialogTitle.textContent = title;
   shopDialogText.textContent = description;
   shopPhoto.classList.toggle("hidden", !photo);
-  shopUseKey.classList.toggle("hidden", !key);
   shopAstraTrack.classList.toggle("hidden", !astra);
   shopDriveAstra.classList.toggle("hidden", !astra);
   shopPlayRecord.classList.toggle("hidden", !record);
@@ -135,13 +146,43 @@ function showShopPhoto() {
     { photo: true });
 }
 
-function showHeart(fromShop = false) {
-  heartClose.textContent = fromShop ? "VOLTAR À LOJA" : "VOLTAR AOS PRESENTES";
+async function collectHeart() {
+  if (collectingHeart || !shopKeySelected || heartCollected || !hasCompleteCollection()) return;
+
+  collectingHeart = true;
+  try {
+    const response = await fetch("/api/collection/heart", {
+      method: "POST",
+      signal: AbortSignal.timeout(apiTimeoutMs)
+    });
+    if (!response.ok) throw new Error("Não foi possível guardar o coração.");
+
+    updateMachine(await response.json());
+    if (!shopScreen.classList.contains("hidden")) {
+      if (shopDialog.open) shopDialog.close();
+      shopChair.focus();
+      showHeart();
+    }
+  } catch (error) {
+    console.error(error);
+    shopKeyStatus.textContent = "Não foi possível guardar o coração. Toque no ursinho para tentar de novo.";
+  } finally {
+    collectingHeart = false;
+  }
+}
+
+function showHeart() {
   heartDialog.showModal();
   playSound("open");
 }
 
+shopHeart.addEventListener("click", showHeart);
+shopKey.addEventListener("click", () => {
+  if (!collectingHeart) selectShopKey(!shopKeySelected);
+});
+
 shopMachine.addEventListener("click", () => {
+  selectShopKey(false);
   shopScreen.classList.add("hidden");
   machineScreen.classList.remove("hidden");
   machineTitle.focus();
@@ -154,7 +195,7 @@ shopShelf.addEventListener("click", () => {
     astraStep = 0;
     showAstraStep();
   } else {
-    describeShopObject("Estante", "Tem uma pista em miniatura aqui e um espaço vazio para um carrinho.");
+    describeShopObject("Estante", "Tem uma pista em miniatura aqui e um espaço vazio.");
   }
   shopDialog.showModal();
 });
@@ -171,7 +212,7 @@ shopPolaroid.addEventListener("click", () => {
   shopDialog.showModal();
 });
 
-shopScreen.querySelectorAll(".shop-tool[data-shop-gift]").forEach(button => {
+shopScreen.querySelectorAll(".shop-tool[data-shop-gift]:not(#shop-key)").forEach(button => {
   button.addEventListener("click", () => {
     const gift = gifts[button.dataset.shopGift];
     describeShopObject(gift.name, gift.description);
@@ -215,20 +256,19 @@ shopWindow.addEventListener("click", () => {
 });
 
 shopChair.addEventListener("click", () => {
-  if (hasGift("bussola")) {
-    const ready = hasCompleteCollection();
-    describeShopObject("Ursinho com fechadura", ready
-      ? "A chave dourada cabe na fechadura do coração."
-      : "O ursinho espera que você encontre todos os presentes.", { key: ready });
+  if (shopKeySelected && hasCompleteCollection()) {
+    collectHeart();
+    return;
+  }
+
+  if (heartCollected && hasGift("bussola")) {
+    describeShopObject("Ursinho com fechadura", "O coração está na barra de itens da loja.");
+  } else if (hasGift("bussola")) {
+    describeShopObject("Ursinho com fechadura", hasCompleteCollection()
+      ? "Selecione a chave dourada no topo da loja e toque no ursinho."
+      : "O ursinho espera que você encontre todos os presentes.");
   } else {
     describeShopObject("Cadeira vazia", "Parece que alguém guardou este lugar para um convidado pequeno.");
   }
   shopDialog.showModal();
-});
-
-shopUseKey.addEventListener("click", () => {
-  if (!hasCompleteCollection()) return;
-  shopDialog.close();
-  shopChair.focus();
-  showHeart(true);
 });
