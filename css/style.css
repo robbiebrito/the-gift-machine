@@ -9,9 +9,9 @@
 }
 
 @font-face {
-  font-family: "Pixelify Sans";
-  src: url("../assets/fonts/PixelifySans.ttf") format("truetype");
-  font-weight: 400 700;
+  font-family: "Press Start 2P";
+  src: url("../assets/fonts/PressStart2P-Regular.ttf") format("truetype");
+  font-weight: 400;
   font-display: swap;
 }
 
@@ -21,22 +21,17 @@ body {
   --portrait-art: url("../assets/backgrounds/background.png");
   min-height: 100vh;
   background: #f5e6d3;
-  font-family: "Pixelify Sans", monospace;
-  font-size: 18px;
+  font-family: "Press Start 2P", monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  font-synthesis: none;
   color: #754b42;
 }
 
 #shop-screen,
-body:has(#machine-screen:not(.hidden)),
+#machine-screen,
 .game-container img {
   image-rendering: pixelated;
-}
-
-body:has(#machine-screen:not(.hidden)) {
-  background-image: var(--portrait-art);
-  background-position: center;
-  background-size: min(100%, var(--art-max-width), calc(100dvh * var(--art-ratio))) auto;
-  background-repeat: no-repeat;
 }
 
 .game-container {
@@ -63,7 +58,7 @@ body:has(#machine-screen:not(.hidden)) {
 }
 
 h1 {
-  font-size: clamp(22px, 5vw, 36px);
+  font-size: clamp(16px, 4.2vw, 30px);
   margin-bottom: 12px;
 }
 
@@ -172,16 +167,18 @@ button.shop-spot:hover {
 }
 
 .shop-machine {
-  inset: 21% 49% 23% 3%;
+  inset: 20% 48% 28% 2%;
 }
 
 .shop-shelf {
-  inset: 4% 68% 80% 5%;
+  top: 13.7%;
+  left: 97%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -100%);
 }
 
 .shop-shelf-car {
-  position: absolute;
-  bottom: 1.5em;
   font-size: clamp(16px, 5.6cqw, 34px);
   line-height: 1;
 }
@@ -224,11 +221,18 @@ button.shop-tool:hover {
   background: #754b42;
 }
 
+button.shop-tool img {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
 .shop-collection-button {
   min-height: 44px;
   margin-right: auto;
   padding: 6px 10px;
-  font-size: 13px;
+  font-size: 9px;
   pointer-events: auto;
 }
 
@@ -243,7 +247,7 @@ button.shop-tool[aria-pressed="true"] {
   top: calc(100% + 8px);
   right: 0;
   max-width: 100%;
-  font-size: 16px;
+  font-size: 10px;
 }
 
 #shop-key-status:not(:empty) {
@@ -252,12 +256,15 @@ button.shop-tool[aria-pressed="true"] {
   color: #fff5e9;
 }
 
-.shop-prop {
+button.shop-prop {
   position: absolute;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
+  place-items: center;
   font-size: clamp(12px, 4.8cqw, 29px);
   line-height: 1;
   transform: translate(-50%, -50%);
-  pointer-events: none;
 }
 
 .shop-prop img {
@@ -267,7 +274,7 @@ button.shop-tool[aria-pressed="true"] {
   object-fit: contain;
 }
 .shop-sweets { top: 37%; left: 61%; }
-.shop-rose { top: 31%; left: 95%; }
+.shop-rose { top: 33%; left: 96%; }
 .shop-rose img {
   width: 3em;
   height: 3em;
@@ -275,7 +282,7 @@ button.shop-tool[aria-pressed="true"] {
 
 .shop-record {
   position: absolute;
-  bottom: 37%;
+  bottom: 30%;
   width: 100%;
   height: auto;
   transform: translateY(50%);
@@ -283,10 +290,6 @@ button.shop-tool[aria-pressed="true"] {
 
 .shop-chair {
   inset: 51% 5% 18% 56%;
-}
-
-.shop-window {
-  inset: 3% 35% 79% 35%;
 }
 
 .shop-cat {
@@ -336,8 +339,8 @@ button.shop-tool[aria-pressed="true"] {
 .shop-bear {
   position: absolute;
   bottom: 28%;
-  font-size: clamp(22px, 9.6cqw, 57px);
-  line-height: 1;
+  width: clamp(70px, 30cqw, 175px);
+  height: auto;
 }
 
 .shop-dialog {
@@ -356,7 +359,7 @@ button.shop-tool[aria-pressed="true"] {
 }
 
 .shop-dialog h2 {
-  font-size: 24px;
+  font-size: 15px;
 }
 
 .shop-dialog p {
@@ -368,28 +371,23 @@ button.shop-tool[aria-pressed="true"] {
   margin-top: 8px;
 }
 
-.shop-photo {
-  position: relative;
-  width: min(100%, 165px);
-  aspect-ratio: 2 / 3;
-  margin: 12px auto;
-  padding: 6px 6px 18px;
-  background: #fff;
-  box-shadow: 2px 2px 0 #bd8580;
+.shop-gift-preview {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  width: min(100%, 320px, 48dvh);
+  aspect-ratio: 1;
+  margin: 8px auto;
 }
 
-.shop-photo img {
-  display: block;
+.shop-gift-preview img {
   width: 100%;
-  height: auto;
-  filter: sepia(.65);
+  height: 100%;
+  object-fit: contain;
 }
 
-.shop-photo span {
-  position: absolute;
-  top: 25%;
-  left: 45%;
-  font-size: 17px;
+.shop-gift-preview .gift-icon {
+  font-size: clamp(64px, min(32vw, 26dvh), 144px);
 }
 
 .shop-astra-track {
@@ -457,7 +455,8 @@ button {
   border: 3px solid #53342e;
   padding: 12px 18px;
   font-family: inherit;
-  font-size: 16px;
+  font-size: 10px;
+  line-height: 1.5;
   cursor: pointer;
 }
 
@@ -515,13 +514,13 @@ button:hover {
 }
 
 .dialogue-box h2 {
-  font-size: 24px;
+  font-size: 16px;
   margin-bottom: 10px;
 }
 
 .dialogue-box p {
-  font-size: 20px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.75;
   margin: 0;
 }
 
@@ -552,18 +551,6 @@ button:hover {
 /* ==========================
    TELA DA MÁQUINA
 ========================== */
-
-#machine-screen {
-  width: 100%;
-  max-width: 700px;
-}
-
-#machine-placeholder {
-  margin-top: 30px;
-  padding: 60px 15px;
-  background: #e99b9b;
-  border: 5px solid #754b42;
-}
 
 /* ==========================
    RESPONSIVIDADE - MOBILE
@@ -600,11 +587,11 @@ button:hover {
   }
 
   .dialogue-box h2 {
-    font-size: 22px;
+    font-size: 14px;
   }
 
   .dialogue-box p {
-    font-size: 18px;
+    font-size: 11px;
   }
 
   .next-button {
@@ -618,109 +605,83 @@ button:hover {
 ========================== */
 
 #machine-screen {
-  width: 100%;
-  max-width: 520px;
-  min-height: 90dvh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
+  position: relative;
+  width: min(100%, var(--art-max-width), max(280px, calc(100dvh * var(--art-ratio))));
+  aspect-ratio: var(--art-ratio);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+  align-items: start;
+  gap: 6px;
+  padding: 6px;
+  background: #f5e6d3 url("../assets/backgrounds/gift_machine.png") center / contain no-repeat;
+}
+
+.game-container:has(> #machine-screen:not(.hidden)) {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .machine-header {
-  margin-bottom: 5px;
+  justify-self: start;
+  background: #fff5e9;
+  padding: 4px;
 }
 
-.machine-header p {
-  font-size: 16px;
-  margin-top: 7px;
+.machine-header h1 {
+  font-size: clamp(9px, 2.5vw, 12px);
 }
 
 #collection-counter {
-  font-weight: bold;
-  letter-spacing: 2px;
-}
-
-/* CORPO DA MÁQUINA */
-
-.vending-machine {
-  width: 100%;
-  max-width: 390px;
-  background: #bd8580;
-  border: 5px solid #754b42;
-  padding: 12px;
-  box-shadow: 7px 7px 0 #53342e;
-}
-
-/* VITRINE */
-
-.machine-display {
-  background: #fff5e9;
-  border: 4px solid #754b42;
-  padding: 12px;
-}
-
-.machine-label {
-  font-size: 15px;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-/* NOVE ESPAÇOS */
-
-.machine-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-
-.machine-slot {
-  aspect-ratio: 1;
-  background: #e9d4c0;
-  border: 3px solid #bd8580;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 25px;
-  color: #754b42;
-  overflow: hidden;
-}
-
-.machine-slot.locked {
-  background: #e2c9b8;
-}
-
-.machine-slot.unlocked {
-  background: #fff5e9;
-}
-
-.machine-slot img {
-  width: 85%;
-  height: 85%;
-  object-fit: contain;
-  image-rendering: pixelated;
+  font-size: 9px;
 }
 
 /* CONTROLES */
 
+.machine-lights {
+  position: absolute;
+  top: 70.55%;
+  left: 32%;
+  width: 30%;
+  display: flex;
+  justify-content: space-between;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.machine-lights span {
+  width: 9%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe0a2;
+  opacity: 0;
+}
+
 .machine-controls {
   background: #e9b4a5;
-  border: 3px solid #754b42;
-  padding: 14px 8px;
-  margin-top: 12px;
+  border: 2px solid #754b42;
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: center;
+  max-width: min(90%, 270px);
+  padding: 5px 10px;
 }
 
 .machine-controls p {
-  font-size: 16px;
-  margin-bottom: 12px;
+  font-size: 10px;
+  line-height: 1.6;
+  margin-bottom: 4px;
+}
+
+.machine-controls p:empty {
+  margin: 0;
 }
 
 #draw-button {
-  width: 90%;
-  padding: 14px 8px;
-  font-weight: bold;
-  box-shadow: 3px 3px 0 #53342e;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-width: 2px;
+  font-size: 10px;
 }
 
 #draw-button:disabled {
@@ -728,22 +689,18 @@ button:hover {
   cursor: not-allowed;
 }
 
-/* COMPARTIMENTO DE RETIRADA */
-
-.machine-dispenser {
-  height: 38px;
-  width: 70%;
-  margin: 12px auto 0;
-  background: #754b42;
-  border: 3px solid #53342e;
-  color: #fff5e9;
-  font-size: 22px;
+#back-to-shop {
+  grid-row: 4;
+  justify-self: center;
+  padding: 6px 10px;
 }
 
-/* COLEÇÃO */
+.collection-complete :is(.machine-header, #draw-button) {
+  display: none;
+}
 
-#collection-button {
-  margin-top: 5px;
+.collection-complete .machine-controls p {
+  margin: 0;
 }
 
 #collection-panel {
@@ -793,7 +750,8 @@ button:hover {
 }
 
 .collection-item-name {
-  font-size: 12px;
+  font-size: 8px;
+  overflow-wrap: anywhere;
 }
 
 button.collection-item {
@@ -824,56 +782,17 @@ button.collection-item:hover {
   margin: 12px 0 20px;
 }
 
-.stitched-heart {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 130px;
-  height: 115px;
+.heart-image {
+  display: block;
+  width: min(100%, 240px, 42dvh);
+  height: auto;
   margin: 0 auto 12px;
-  font: 120px/0.9 Georgia, serif;
-  color: #a93949;
 }
 
-.stitched-heart::after {
-  content: "";
-  position: absolute;
-  top: 52%;
-  left: 50%;
-  width: 34px;
-  border-top: 3px dashed #fff5e9;
-  transform: translateX(-50%) rotate(-25deg);
-}
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-  #machine-screen {
-    min-height: calc(100dvh - 40px);
-    justify-content: center;
-    gap: 12px;
-  }
-
-  .vending-machine {
-    width: min(100%, 390px);
-  }
-
-  .machine-grid {
-    gap: 7px;
-  }
-
-  .machine-slot {
-    font-size: 22px;
-  }
-}
-
-
-/* ==========================
-   CAMADA DA CARTA
-========================== */
-
-#machine-screen {
-  position: relative;
+:is(.shop-dialog, #heart-dialog).shop-item-dialog {
+  width: min(calc(100% - 32px), 400px);
+  max-height: 85dvh;
+  padding: 20px;
 }
 
 #gift-overlay {
@@ -942,7 +861,7 @@ button.collection-item:hover {
 }
 
 .gift-card-closed > span:not(.card-decoration, .card-seal) {
-  font-size: 16px;
+  font-size: 11px;
   letter-spacing: 1px;
 }
 
@@ -974,7 +893,7 @@ button.collection-item:hover {
 }
 
 .card-top {
-  font-size: 16px;
+  font-size: 10px;
   letter-spacing: 2px;
   margin-bottom: 20px;
 }
@@ -1024,12 +943,12 @@ button.collection-item:hover {
 
 #gift-name {
   margin: 15px 0;
-  font-size: 20px;
+  font-size: 14px;
 }
 
 #gift-description {
-  font-size: 18px;
-  line-height: 1.35;
+  font-size: 11px;
+  line-height: 1.7;
   margin-bottom: 25px;
 }
 
@@ -1037,22 +956,65 @@ button.collection-item:hover {
   width: 100%;
 }
 
-
-/* BOTÃO DA COLEÇÃO */
-
-#machine-screen {
-  position: relative;
+.letter-closed {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  margin: auto;
+  width: min(100%, 320px);
+  border: 0;
+  background: transparent;
 }
 
-.collection-button {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 5;
-  padding: 10px;
-  font-size: 16px;
-  letter-spacing: 1px;
+.letter-closed:hover {
+  background: transparent;
 }
+
+.letter-closed img {
+  display: block;
+  width: 100%;
+  max-height: 55dvh;
+  object-fit: contain;
+}
+
+#gift-overlay:has(.letter-card:not(.hidden)) {
+  width: min(calc(100% - 12px), 520px);
+  padding: 0;
+}
+
+.gift-card-open.letter-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.gift-card-open.letter-card {
+  max-width: none;
+  padding: 0;
+}
+
+.letter-card :is(.card-top, #gift-name, #gift-description) {
+  display: none;
+}
+
+.letter-card #gift-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  margin: 0;
+}
+
+.letter-card #gift-image img {
+  display: block;
+  height: auto;
+}
+
+.letter-card #close-result {
+  width: auto;
+  margin-top: 8px;
+}
+
 
 /* TELA DA COLEÇÃO */
 
@@ -1093,90 +1055,20 @@ button.collection-item:hover {
   margin-top: 20px;
 }
 
-/* LUZES DA MÁQUINA */
-
-.machine-lights {
-  display: flex;
-  justify-content: center;
-  gap: 22px;
-  padding: 10px;
-}
-
-.machine-light {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #f5c56b;
-  box-shadow: 0 0 7px #f5c56b;
-
-  animation: light-blink 2s infinite alternate;
-}
-
-.machine-light:nth-child(2) {
-  animation-delay: .4s;
-}
-
-.machine-light:nth-child(3) {
-  animation-delay: .8s;
-}
-
-.machine-light:nth-child(4) {
-  animation-delay: 1.2s;
-}
-
-.machine-light:nth-child(5) {
-  animation-delay: 1.6s;
-}
-
-@keyframes light-blink {
-  from {
-    opacity: .35;
-    box-shadow: 0 0 2px #f5c56b;
+@media (prefers-reduced-motion: no-preference) {
+  .drawing .machine-lights span {
+    animation: draw-light 180ms ease var(--draw-delay, 0ms);
   }
 
-  to {
-    opacity: 1;
-    box-shadow: 0 0 12px #f5c56b;
-  }
-}
-
-.drawing .machine-light {
-  opacity: .35;
-  animation: draw-light 180ms ease var(--draw-delay, 0ms);
-}
-
-.machine-light:nth-child(2) { --draw-delay: 70ms; }
-.machine-light:nth-child(3) { --draw-delay: 140ms; }
-.machine-light:nth-child(4) { --draw-delay: 210ms; }
-.machine-light:nth-child(5) { --draw-delay: 280ms; }
-
-.drawing .machine-display {
-  animation: draw-display 500ms ease;
-}
-
-.collection-complete:not(.drawing) .machine-light {
-  animation: none;
-  opacity: 1;
-  box-shadow: 0 0 12px #f5c56b;
+  .machine-lights span:nth-child(2) { --draw-delay: 70ms; }
+  .machine-lights span:nth-child(3) { --draw-delay: 140ms; }
+  .machine-lights span:nth-child(4) { --draw-delay: 210ms; }
+  .machine-lights span:nth-child(5) { --draw-delay: 280ms; }
 }
 
 @keyframes draw-light {
   50% {
     opacity: 1;
-    box-shadow: 0 0 14px #f5c56b;
-  }
-}
-
-@keyframes draw-display {
-  50% {
-    box-shadow: inset 0 0 24px #f5c56b;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .machine-light,
-  .drawing .machine-light,
-  .drawing .machine-display {
-    animation: none;
+    box-shadow: 0 0 8px 2px #f5c56b;
   }
 }

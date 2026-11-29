@@ -58,20 +58,20 @@
         <button class="shop-collection-button" type="button" data-open-collection aria-controls="collection-panel">
           MEUS PRESENTES
         </button>
-        <button id="shop-bottle" class="shop-tool hidden" type="button" data-shop-gift="mensagem_garrafa"
-          aria-label="Examinar mensagem na garrafa">
-          <span aria-hidden="true">🍾</span>
+        <button class="shop-tool hidden" type="button" data-shop-gift="letter"
+          aria-label="Examinar Letter">
+          <img src="assets/gifts/letter_closed.png" alt="">
         </button>
         <button id="shop-amulet" class="shop-tool hidden" type="button" data-shop-gift="amuleto"
           aria-label="Examinar amuleto">
-          <span aria-hidden="true">🧿</span>
+          <img src="assets/gifts/amulet.png" alt="">
         </button>
         <button id="shop-key" class="shop-tool hidden" type="button" data-shop-gift="chave_dourada"
-          aria-label="Selecionar chave dourada" aria-pressed="false">
-          <span aria-hidden="true">🔑</span>
+          aria-label="Examinar chave dourada" aria-haspopup="dialog">
+          <img src="assets/gifts/key_small.png" alt="">
         </button>
         <button id="shop-heart" class="shop-tool hidden" type="button" aria-label="Examinar coração">
-          <span aria-hidden="true">❤️</span>
+          <img src="assets/gifts/heart.png" alt="">
         </button>
         <p id="shop-key-status" role="status"></p>
       </div>
@@ -85,14 +85,17 @@
           <span class="shop-photo-print" aria-hidden="true">📷</span>
         </button>
         <button id="shop-turntable" class="shop-spot shop-turntable" type="button" aria-label="Toca-discos">
-          <img id="shop-record" class="shop-record hidden" src="assets/gifts/disk_background.png" alt="">
+          <img id="shop-record" class="shop-record hidden" src="assets/gifts/disk_small.png" alt="">
         </button>
-        <span id="shop-alfajor" class="shop-prop shop-sweets hidden" data-shop-gift="alfajor"></span>
-        <span id="shop-rose" class="shop-prop shop-rose hidden" data-shop-gift="rosa_redoma"></span>
+        <button class="shop-spot shop-prop shop-sweets hidden" type="button" data-shop-gift="alfajor">
+          <img src="assets/gifts/alfajor_small.png" alt="Alfajor">
+        </button>
+        <button class="shop-spot shop-prop shop-rose hidden" type="button" data-shop-gift="rosa">
+          <img src="assets/gifts/rose_small.png" alt="Rosa">
+        </button>
         <button id="shop-chair" class="shop-spot shop-chair" type="button" aria-label="Cadeira">
-          <span id="shop-bear" class="shop-bear hidden" aria-hidden="true">🧸</span>
+          <img id="shop-bear" class="shop-bear hidden" src="assets/gifts/bear_small.png" alt="">
         </button>
-        <button id="shop-window" class="shop-spot shop-window hidden" type="button" aria-label="Janela"></button>
         <button id="shop-cat" class="shop-spot shop-cat" type="button" aria-label="Gato dormindo" aria-expanded="false" aria-controls="shop-cat-bubble">
           <span id="shop-cat-bubble" class="shop-cat-bubble hidden">ZZZ....</span>
         </button>
@@ -106,38 +109,22 @@
         <p id="collection-counter">0 / 9 PRESENTES</p>
       </header>
 
-      <button id="collection-button" class="collection-button" type="button" data-open-collection aria-controls="collection-panel">
-        <span>♧</span> MEUS PRESENTES
-      </button>
+      <div class="machine-lights" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
 
-      <div class="vending-machine">
+      <div class="machine-controls">
+        <p id="machine-message" role="status">
+          Escolha sua sorte!
+        </p>
 
-        <div class="machine-lights">
-          <span class="machine-light"></span>
-          <span class="machine-light"></span>
-          <span class="machine-light"></span>
-          <span class="machine-light"></span>
-          <span class="machine-light"></span>
-        </div>
-
-        <div class="machine-display">
-          <div class="machine-label">MYSTERY COLLECTION</div>
-
-          <div id="machine-grid" class="machine-grid">
-            <!-- Os nove espaços serão criados pelo JS -->
-          </div>
-        </div>
-
-        <div class="machine-controls">
-          <p id="machine-message">
-            Escolha sua sorte!
-          </p>
-
-          <button id="draw-button">
-            PUXAR ALAVANCA
-          </button>
-        </div>
-
+        <button id="draw-button">
+          PUXAR ALAVANCA
+        </button>
       </div>
 
       <button id="back-to-shop" type="button">VOLTAR</button>
@@ -153,12 +140,17 @@
 
         <span>THE GIFT MACHINE</span>
 
-        <span class="card-seal">?</span>
+        <span class="card-seal" aria-hidden="true">🎁</span>
 
         <span>PARA VOCÊ</span>
 
         <span class="card-instruction">Ver presente</span>
 
+      </button>
+
+      <button id="letter-closed" class="letter-closed hidden" type="button">
+        <img src="assets/gifts/letter_closed.png" alt="">
+        Abrir carta
       </button>
 
       <!-- CARTA ABERTA -->
@@ -199,9 +191,7 @@
 
     <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-dialog-title">
       <h2 id="shop-dialog-title"></h2>
-      <div id="shop-photo" class="shop-photo hidden">
-        <span aria-hidden="true">🌷</span>
-      </div>
+      <div id="shop-gift-preview" class="shop-gift-preview hidden" aria-hidden="true"></div>
       <div id="shop-astra-track" class="shop-astra-track hidden" aria-hidden="true">
         <span class="shop-astra-car">🚗</span>
         <span class="shop-astra-garage"></span>
@@ -210,15 +200,16 @@
       <p id="shop-dialog-text" aria-live="polite"></p>
       <button id="shop-drive-astra" class="hidden" type="button"></button>
       <button id="shop-play-record" class="hidden" type="button"></button>
+      <button id="shop-use-key" class="hidden" type="button">SELECIONAR CHAVE</button>
       <form method="dialog">
         <button>VOLTAR</button>
       </form>
     </dialog>
 
-    <dialog id="heart-dialog" aria-labelledby="heart-title">
-      <div class="stitched-heart" aria-hidden="true">♥</div>
+    <dialog id="heart-dialog" class="shop-item-dialog" aria-labelledby="heart-title">
+      <img class="heart-image" src="assets/gifts/heart.png" alt="">
       <h2 id="heart-title">Meu coração</h2>
-      <p>Ele é seu agora.</p>
+      <p id="heart-message">Ele é seu agora.</p>
       <form method="dialog">
         <button autofocus>VOLTAR</button>
       </form>

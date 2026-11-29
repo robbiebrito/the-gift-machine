@@ -20,16 +20,23 @@ const database = path.join(__dirname, "collection.json");
 
 // Catálogo de presentes
 const presents = [
-  "mensagem_garrafa",
-  "bussola", // Identificador persistido do ursinho com fechadura.
-  "rosa_redoma",
+  "letter",
+  "ursinho",
+  "rosa",
   "alfajor",
   "mini_astra",
-  "mascara_opera", // Identificador persistido do disco de vinil.
+  "disco_vinil",
   "chave_dourada",
   "amuleto",
   "polaroid"
 ];
+
+const legacyGiftIds = new Map([
+  ["mensagem_garrafa", "letter"],
+  ["bussola", "ursinho"],
+  ["rosa_redoma", "rosa"],
+  ["mascara_opera", "disco_vinil"]
+]);
 
 // Lê a coleção salva
 function getCollection() {
@@ -37,7 +44,16 @@ function getCollection() {
     return { draws: [] };
   }
 
-  return JSON.parse(fs.readFileSync(database, "utf8"));
+  const collection = JSON.parse(fs.readFileSync(database, "utf8"));
+  const draws = new Map();
+  for (const draw of collection.draws) {
+    const giftId = legacyGiftIds.get(draw.giftId) ?? draw.giftId;
+    if (presents.includes(giftId) && !draws.has(giftId)) {
+      draws.set(giftId, { ...draw, giftId });
+    }
+  }
+  collection.draws = [...draws.values()];
+  return collection;
 }
 
 // Salva a coleção
@@ -89,7 +105,7 @@ app.post("/api/draw", (req, res) => {
   if (available.length === 0) {
     return res.status(409).json({
       message: "Você já encontrou todos os presentes!",
-      completed: true
+      ...collectionStatus(collection)
     });
   }
 

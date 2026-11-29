@@ -99,15 +99,13 @@ nextButton.addEventListener("click", () => {
 
 const drawButton = document.getElementById("draw-button");
 
-const machineGrid = document.getElementById("machine-grid");
-const vendingMachine = document.querySelector(".vending-machine");
-
 const collectionCounter = document.getElementById("collection-counter");
 
 const machineMessage = document.getElementById("machine-message");
 
 const giftOverlay = document.getElementById("gift-overlay");
 const giftCardClosed = document.getElementById("gift-card-closed");
+const letterClosed = document.getElementById("letter-closed");
 const giftCardOpen = document.getElementById("gift-card-open");
 
 const giftImage = document.getElementById("gift-image");
@@ -142,34 +140,10 @@ const apiTimeoutMs = 8000;
 
 function initializeMachine() {
 
-  createMachineSlots();
   renderCollection();
   drawButton.disabled = true;
   machineMessage.textContent = "Carregando a coleção...";
   loadCollection();
-
-}
-
-
-/* ==========================
-   CRIAR VITRINE
-========================== */
-
-function createMachineSlots() {
-
-  machineGrid.innerHTML = "";
-
-  Object.keys(gifts).forEach(() => {
-
-    const slot = document.createElement("div");
-
-    slot.className = "machine-slot locked";
-
-    slot.textContent = "?";
-
-    machineGrid.appendChild(slot);
-
-  });
 
 }
 
@@ -216,51 +190,15 @@ function updateMachine(data) {
   heartCollected = data.heartCollected === true;
   updateShop();
   collectionNeedsRefresh = false;
-  vendingMachine.classList.toggle("collection-complete", data.completed);
 
   collectionCounter.textContent =
     `${data.total} / ${giftCount} PRESENTES`;
 
-  const unlocked = data.draws.map(draw => draw.giftId);
-
-  const slots = machineGrid.children;
-
-  Object.keys(gifts).forEach((id, index) => {
-
-    const slot = slots[index];
-
-    const gift = gifts[id];
-
-    if (unlocked.includes(id)) {
-
-      slot.className = "machine-slot unlocked";
-
-      slot.replaceChildren(createGiftVisual(gift));
-
-    }
-
-  });
-
-
-  if (data.completed) {
-
-    machineMessage.textContent =
-      "Coleção completa! O ursinho está esperando na loja. ♥";
-
-    drawButton.disabled = true;
-
-    drawButton.textContent = "COLEÇÃO COMPLETA";
-
-  } else {
-
-    machineMessage.textContent =
-      "Uma surpresa espera por você...";
-
-    drawButton.disabled = false;
-
-    drawButton.textContent = "PUXAR ALAVANCA";
-
-  }
+  machineScreen.classList.toggle("collection-complete", data.completed);
+  drawButton.disabled = data.completed;
+  machineMessage.textContent = data.completed
+    ? "Você coletou todos os presentes!"
+    : "Uma surpresa espera por você...";
 
   renderCollection();
 
@@ -273,7 +211,7 @@ function updateMachine(data) {
 
 async function drawGift() {
 
-  if (isDrawing || pendingDraw || drawButton.disabled) return;
+  if (isDrawing || pendingDraw || drawButton.disabled || hasCompleteCollection()) return;
 
   isDrawing = true;
   backToShop.disabled = true;
@@ -289,7 +227,7 @@ async function drawGift() {
     playSound("machine");
 
     const startedAt = performance.now();
-    vendingMachine.classList.add("drawing");
+    machineScreen.classList.add("drawing");
     const response = await fetch("/api/draw", {
       method: "POST",
       signal: AbortSignal.timeout(apiTimeoutMs)
@@ -298,7 +236,13 @@ async function drawGift() {
     const data = await response.json();
 
     if (response.status === 409 && data.completed) {
-      await loadCollection();
+      if (data.draws) {
+        updateMachine(data);
+      } else {
+        await loadCollection();
+      }
+      backToShop.disabled = false;
+      backToShop.focus();
       return;
     }
 
@@ -312,7 +256,6 @@ async function drawGift() {
         await new Promise(resolve => setTimeout(resolve, remaining));
       }
     }
-    vendingMachine.classList.toggle("collection-complete", data.completed);
 
     // Versões anteriores da API retornam o ID e o total, sem a lista de sorteios.
     const draws = data.draws ?? [
@@ -341,11 +284,11 @@ async function drawGift() {
 
   } finally {
 
-    vendingMachine.classList.remove("drawing");
+    machineScreen.classList.remove("drawing");
     isDrawing = false;
     backToShop.disabled = false;
 
-    if (!pendingDraw && currentCollection.length < giftCount) {
+    if (!pendingDraw && !hasCompleteCollection()) {
 
       drawButton.disabled = false;
 
@@ -367,39 +310,42 @@ async function drawGift() {
    REVELAR CARTA
 ========================== */
 
-function createGiftVisual(gift) {
+function createGiftVisual(gift, imagePath = gift.image) {
   const icon = document.createElement("span");
   icon.className = "gift-icon";
   icon.setAttribute("role", "img");
   icon.setAttribute("aria-label", gift.name);
-  icon.textContent = gift.icon;
+  icon.textContent = gift.icon ?? gift.collectionName ?? gift.name;
 
-  if (!gift.image) return icon;
+  if (!imagePath) return icon;
 
   const image = document.createElement("img");
   image.alt = gift.name;
   image.addEventListener("error", () => {
     image.replaceWith(icon);
   }, { once: true });
-  image.src = gift.image;
+  image.src = imagePath;
   return image;
 }
 
 function revealGift(giftId, revisit = false) {
 
   const gift = gifts[giftId];
+  const isLetter = giftId === "letter";
 
   // Prepara o presente
   giftImage.replaceChildren(createGiftVisual(gift));
+  giftCardOpen.classList.toggle("letter-card", isLetter);
 
-  giftName.textContent = gift.name;
+  giftName.textContent = revisit ? (gift.collectionName ?? gift.name) : gift.name;
   giftDescription.textContent = revisit ? (gift.collectionDescription ?? gift.description) : gift.description;
 
   // Mostra a carta fechada
   giftOverlay.classList.toggle("gift-preview", revisit);
-  giftCardClosed.classList.toggle("hidden", revisit);
-  giftCardOpen.classList.toggle("hidden", !revisit);
-  closeResult.textContent = revisit ? "VOLTAR AOS PRESENTES" : "PEGAR";
+  giftCardClosed.classList.toggle("hidden", revisit || isLetter);
+  letterClosed.classList.toggle("hidden", !isLetter);
+  giftCardOpen.classList.toggle("hidden", !revisit || isLetter);
+  closeResult.textContent = revisit ? (isLetter ? "VOLTAR" : "VOLTAR AOS PRESENTES") : "PEGAR";
 
   // Abre a camada
   giftOverlay.showModal();
@@ -411,16 +357,19 @@ function revealGift(giftId, revisit = false) {
    ABRIR CARTA
 ========================== */
 
-giftCardClosed.addEventListener("click", () => {
+function openGiftCard(event) {
 
   playSound("open");
 
-  giftCardClosed.classList.add("hidden");
+  event.currentTarget.classList.add("hidden");
 
   giftCardOpen.classList.remove("hidden");
   closeResult.focus();
 
-});
+}
+
+giftCardClosed.addEventListener("click", openGiftCard);
+letterClosed.addEventListener("click", openGiftCard);
 
 
 /* ==========================
@@ -437,7 +386,11 @@ giftOverlay.addEventListener("close", () => {
 
   pendingDraw = null;
   updateMachine(draw);
-  showShop(draw.giftId);
+  if (draw.completed) {
+    backToShop.focus();
+  } else {
+    showShop(draw.giftId);
+  }
   if (draw.draws.length !== draw.total) {
     drawButton.disabled = true;
     loadCollection();
@@ -466,9 +419,9 @@ function renderCollection() {
       const name = document.createElement("span");
       name.className = "collection-item-name";
 
-      name.textContent = gift.name;
+      name.textContent = gift.collectionName ?? gift.name;
 
-      item.append(createGiftVisual(gift), name);
+      item.append(createGiftVisual(gift, gift.closedImage), name);
 
       item.addEventListener("click", () => revealGift(id, true));
     } else {

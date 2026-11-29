@@ -21,20 +21,23 @@ const scenes = [
 ];
 
 const gifts = {
-  mensagem_garrafa: {
-    icon: "🍾",
-    name: "Mensagem na garrafa",
+  letter: {
+    closedImage: "assets/gifts/letter_closed.png",
+    image: "assets/gifts/letter_open.png",
+    name: "Letter",
+    collectionName: "Carta",
     description: "Pensadas exclusivamente para você."
   },
 
-  // Mantém o identificador dos sorteios já salvos.
-  bussola: {
+  ursinho: {
     icon: "🧸",
+    image: "assets/gifts/bear_small.png",
     name: "Ursinho com fechadura",
+    collectionName: "Ursinho",
     description: "Muito fofo...!"
   },
 
-  rosa_redoma: {
+  rosa: {
     icon: "🥀",
     image: "assets/gifts/rose.png",
     name: "Rosa",
@@ -54,21 +57,25 @@ const gifts = {
     description: "Pelas memórias de infância."
   },
 
-  mascara_opera: {
+  disco_vinil: {
     icon: "💿",
+    image: "assets/gifts/disk.png",
     name: "Disco de vinil",
     description: "Acho que gosta dessa. Coloque o disco no toca-discos da loja para ouvir."
   },
 
   chave_dourada: {
     icon: "🔑",
+    image: "assets/gifts/key.png",
     name: "Chave dourada",
+    collectionName: "Chave",
     description: "Uma chave pequenininha. Para você, se quiser.",
     collectionDescription: "Uma chave pequenininha."
   },
 
   amuleto: {
     icon: "🧿",
+    image: "assets/gifts/amulet.png",
     name: "Amuleto",
     description: "Para que sempre tenha sorte, assim como eu tive em te conhecer."
   },
