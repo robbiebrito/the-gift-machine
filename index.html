@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="only light">
   <title>The Gift Machine</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -59,8 +60,8 @@
           MEUS PRESENTES
         </button>
         <button class="shop-tool hidden" type="button" data-shop-gift="letter"
-          aria-label="Examinar Letter">
-          <img src="assets/gifts/letter_closed.png" alt="">
+          aria-label="Examinar carta">
+          <img src="assets/gifts/closed_letter.png" alt="">
         </button>
         <button id="shop-amulet" class="shop-tool hidden" type="button" data-shop-gift="amuleto"
           aria-label="Examinar amuleto">
@@ -74,15 +75,18 @@
           <img src="assets/gifts/heart.png" alt="">
         </button>
         <p id="shop-key-status" role="status"></p>
+        <button id="shop-record-item" class="shop-tool hidden" type="button" data-shop-gift="disco_vinil"
+          aria-label="Examinar disco de vinil" aria-haspopup="dialog">
+          <img src="assets/gifts/disk.png" alt="">
+        </button>
       </div>
       <div class="shop-scene">
         <button id="shop-machine" class="shop-spot shop-machine" type="button" aria-label="Máquina"></button>
         <button id="shop-shelf" class="shop-spot shop-shelf" type="button" aria-label="Estante">
-          <span id="shop-shelf-car" class="shop-shelf-car hidden" aria-hidden="true">🚗</span>
+          <img id="shop-shelf-car" class="shop-shelf-car hidden" src="assets/gifts/astra_small.png" alt="">
         </button>
-        <button id="shop-polaroid" class="shop-spot shop-polaroid hidden" type="button" data-shop-gift="polaroid"
-          aria-label="Examinar a Polaroid na máquina">
-          <span class="shop-photo-print" aria-hidden="true">📷</span>
+        <button class="shop-spot shop-prop shop-tulips hidden" type="button" data-shop-gift="tulipas">
+          <img src="assets/gifts/tulipas_pot.png" alt="Tulipas">
         </button>
         <button id="shop-turntable" class="shop-spot shop-turntable" type="button" aria-label="Toca-discos">
           <img id="shop-record" class="shop-record hidden" src="assets/gifts/disk_small.png" alt="">
@@ -91,13 +95,13 @@
           <img src="assets/gifts/alfajor_small.png" alt="Alfajor">
         </button>
         <button class="shop-spot shop-prop shop-rose hidden" type="button" data-shop-gift="rosa">
-          <img src="assets/gifts/rose_small.png" alt="Rosa">
+          <img src="assets/gifts/rose_30.png" alt="Rosa">
         </button>
         <button id="shop-chair" class="shop-spot shop-chair" type="button" aria-label="Cadeira">
           <img id="shop-bear" class="shop-bear hidden" src="assets/gifts/bear_small.png" alt="">
         </button>
         <button id="shop-cat" class="shop-spot shop-cat" type="button" aria-label="Gato dormindo" aria-expanded="false" aria-controls="shop-cat-bubble">
-          <span id="shop-cat-bubble" class="shop-cat-bubble hidden">ZZZ....</span>
+          <span id="shop-cat-bubble" class="shop-cat-bubble hidden">zzz...</span>
         </button>
       </div>
     </section>
@@ -134,23 +138,14 @@
     <dialog id="gift-overlay" aria-label="Carta do presente">
 
       <!-- CARTA FECHADA -->
-      <button id="gift-card-closed" class="gift-card-closed" type="button">
-
-        <span class="card-decoration">✦</span>
-
-        <span>THE GIFT MACHINE</span>
-
-        <span class="card-seal" aria-hidden="true">🎁</span>
-
-        <span>PARA VOCÊ</span>
-
-        <span class="card-instruction">Ver presente</span>
-
+      <button id="gift-card-closed" class="gift-card-closed" type="button" aria-label="Abrir presente">
+        <img src="assets/gifts/gift.png" alt="">
       </button>
 
       <button id="letter-closed" class="letter-closed hidden" type="button">
-        <img src="assets/gifts/letter_closed.png" alt="">
-        Abrir carta
+        <img src="assets/gifts/closed_letter.png" alt="">
+        <span id="letter-action">Abrir carta</span>
+        <span id="letter-hint" class="hidden">Você poderá ler esta carta quando tiver encontrado tudo o que precisa.</span>
       </button>
 
       <!-- CARTA ABERTA -->
@@ -175,32 +170,24 @@
     </dialog>
 
     <!-- COLEÇÃO -->
-    <section id="collection-panel" class="hidden">
-
-      <h2>COLETADOS</h2>
-
-      <p>Coisas que encontrei...</p>
-
-      <div id="collection-grid"></div>
-
-      <button id="close-collection">
-        VOLTAR
-      </button>
-
+    <section id="collection-panel" class="hidden" aria-labelledby="collection-title">
+      <div class="collection-album">
+        <h2 id="collection-title">Coisas que encontrei...</h2>
+        <div id="collection-grid"></div>
+        <button id="close-collection" type="button">VOLTAR</button>
+      </div>
     </section>
 
     <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-dialog-title">
       <h2 id="shop-dialog-title"></h2>
       <div id="shop-gift-preview" class="shop-gift-preview hidden" aria-hidden="true"></div>
-      <div id="shop-astra-track" class="shop-astra-track hidden" aria-hidden="true">
-        <span class="shop-astra-car">🚗</span>
-        <span class="shop-astra-garage"></span>
-        <span class="shop-astra-tulip">🌷</span>
-      </div>
       <p id="shop-dialog-text" aria-live="polite"></p>
-      <button id="shop-drive-astra" class="hidden" type="button"></button>
       <button id="shop-play-record" class="hidden" type="button"></button>
+      <button id="shop-select-record" class="hidden" type="button">SELECIONAR DISCO</button>
       <button id="shop-use-key" class="hidden" type="button">SELECIONAR CHAVE</button>
+      <button id="shop-unlock-bear" class="hidden" type="button">USAR CHAVE</button>
+      <button id="shop-eat-alfajor" class="hidden" type="button">COMER</button>
+      <button id="shop-save-alfajor" class="hidden" type="button">GUARDAR PARA MAIS TARDE</button>
       <form method="dialog">
         <button>VOLTAR</button>
       </form>

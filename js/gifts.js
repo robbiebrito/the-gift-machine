@@ -22,9 +22,9 @@ const scenes = [
 
 const gifts = {
   letter: {
-    closedImage: "assets/gifts/letter_closed.png",
+    closedImage: "assets/gifts/closed_letter.png",
     image: "assets/gifts/letter_open.png",
-    name: "Letter",
+    name: "Carta",
     collectionName: "Carta",
     description: "Pensadas exclusivamente para você."
   },
@@ -39,7 +39,7 @@ const gifts = {
 
   rosa: {
     icon: "🥀",
-    image: "assets/gifts/rose.png",
+    image: "assets/gifts/rose_v2.png",
     name: "Rosa",
     description: '"C’est le temps que tu as perdu pour ta rose qui fait ta rose si importante."'
   },
@@ -52,7 +52,7 @@ const gifts = {
   },
 
   mini_astra: {
-    icon: "🚗",
+    image: "assets/gifts/astra_small.png",
     name: "Astra vermelho",
     description: "Pelas memórias de infância."
   },
@@ -80,10 +80,10 @@ const gifts = {
     description: "Para que sempre tenha sorte, assim como eu tive em te conhecer."
   },
 
-  polaroid: {
-    icon: "📸",
-    name: "Polaroid",
-    description: "XD"
+  tulipas: {
+    image: "assets/gifts/tulipas_small.png",
+    name: "Tulipas",
+    description: "Tulipas para você."
   }
 };
 

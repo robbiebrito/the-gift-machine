@@ -5,11 +5,16 @@ const shopHeart = document.getElementById("shop-heart");
 const heartMessage = document.getElementById("heart-message");
 const shopKey = document.getElementById("shop-key");
 const shopUseKey = document.getElementById("shop-use-key");
+const shopUnlockBear = document.getElementById("shop-unlock-bear");
+const shopEatAlfajor = document.getElementById("shop-eat-alfajor");
+const shopSaveAlfajor = document.getElementById("shop-save-alfajor");
 const shopKeyStatus = document.getElementById("shop-key-status");
 const shopMachine = document.getElementById("shop-machine");
 const shopTurntable = document.getElementById("shop-turntable");
 const shopRecord = document.getElementById("shop-record");
 const shopPlayRecord = document.getElementById("shop-play-record");
+const shopRecordItem = document.getElementById("shop-record-item");
+const shopSelectRecord = document.getElementById("shop-select-record");
 const shopGiftProps = shopScreen.querySelectorAll("[data-shop-gift]");
 const shopChair = document.getElementById("shop-chair");
 const shopBear = document.getElementById("shop-bear");
@@ -21,17 +26,15 @@ const shopGiftPreview = document.getElementById("shop-gift-preview");
 const shopDialogText = document.getElementById("shop-dialog-text");
 const shopShelf = document.getElementById("shop-shelf");
 const shopShelfCar = document.getElementById("shop-shelf-car");
-const shopAstraTrack = document.getElementById("shop-astra-track");
-const shopDriveAstra = document.getElementById("shop-drive-astra");
 // Bach, Prelúdio em dó maior (BWV 846), piano de Kimiko Ishizaka (CC0).
 const recordAudio = new Audio("assets/sounds/bach-preludio-bwv846.mp3");
 recordAudio.loop = true;
 recordAudio.preload = "none";
 let recordInserted = false;
-let astraStep = 0;
 let heartCollected = false;
+let alfajorEaten = false;
 let collectingHeart = false;
-let shopKeySelected = false;
+let selectedShopItem = null;
 
 document.addEventListener("click", event => {
   const showBubble = shopCat.contains(event.target);
@@ -52,13 +55,6 @@ shopScreen.addEventListener("pointerdown", event => {
   document.body.appendChild(ripple);
 });
 
-const astraSteps = [
-  { text: "O Astra está na estante. Quer dar uma volta?", action: "SAIR COM O ASTRA" },
-  { text: "Uma curva pequena leva até a garagem.", action: "IR ATÉ A GARAGEM" },
-  { text: "Chegou. Tem alguma coisa no escuro ao lado da garagem.", action: "ACENDER FARÓIS" },
-  { text: "Uma tulipa vermelha apareceu na luz dos faróis.", action: "DAR OUTRA VOLTA" }
-];
-
 function hasGift(id) {
   return currentCollection.some(draw => draw.giftId === id);
 }
@@ -67,15 +63,22 @@ function hasCompleteCollection() {
   return Object.keys(gifts).every(hasGift);
 }
 
-function selectShopKey(selected) {
-  shopKeySelected = selected;
-  shopUseKey.textContent = selected ? "DESELECIONAR CHAVE" : "SELECIONAR CHAVE";
-  shopKeyStatus.textContent = selected ? "Chave selecionada. Onde quer usar?" : "";
+function selectShopItem(id) {
+  selectedShopItem = id;
+  shopKey.setAttribute("aria-pressed", String(id === "chave_dourada"));
+  shopRecordItem.setAttribute("aria-pressed", String(id === "disco_vinil"));
+  shopUseKey.textContent = id === "chave_dourada" ? "DESELECIONAR CHAVE" : "SELECIONAR CHAVE";
+  shopSelectRecord.textContent = id === "disco_vinil" ? "DESELECIONAR DISCO" : "SELECIONAR DISCO";
+  shopKeyStatus.textContent = {
+    chave_dourada: "Chave selecionada. Onde quer usar?",
+    disco_vinil: "Disco selecionado. Toque no toca-discos."
+  }[id] ?? "";
 }
 
 function updateShop() {
   const hasBear = hasGift("ursinho");
-  if (heartCollected || !hasGift("chave_dourada")) selectShopKey(false);
+  if ((selectedShopItem === "chave_dourada" && heartCollected) ||
+      (selectedShopItem && !hasGift(selectedShopItem))) selectShopItem(null);
   shopHeart.classList.toggle("hidden", !heartCollected);
   shopBear.classList.toggle("hidden", !hasBear);
   shopChair.setAttribute("aria-label", hasBear ? "Ursinho" : "Cadeira");
@@ -84,7 +87,9 @@ function updateShop() {
   shopShelf.setAttribute("aria-label", hasAstra ? gifts.mini_astra.name : "Estante de livros");
   shopGiftProps.forEach(prop => {
     const id = prop.dataset.shopGift;
-    prop.classList.toggle("hidden", !hasGift(id) || (id === "chave_dourada" && heartCollected));
+    const removed = (id === "chave_dourada" && heartCollected) ||
+      (id === "alfajor" && alfajorEaten) || (id === "disco_vinil" && recordInserted);
+    prop.classList.toggle("hidden", !hasGift(id) || removed);
   });
 }
 
@@ -96,8 +101,7 @@ function showShop(giftId) {
 
   const shopTargets = {
     ursinho: shopBear,
-    mini_astra: shopShelfCar,
-    disco_vinil: shopTurntable
+    mini_astra: shopShelfCar
   };
   const target = shopTargets[giftId] ||
     Array.from(shopGiftProps).find(prop => prop.dataset.shopGift === giftId);
@@ -107,7 +111,7 @@ function showShop(giftId) {
   }
 }
 
-function describeShopObject(title, description, { astra = false, record = false, gift = null } = {}) {
+function describeShopObject(title, description, { record = false, gift = null } = {}) {
   shopDialogTitle.textContent = title;
   shopDialogText.textContent = description;
   shopDialogText.classList.toggle("hidden", !description);
@@ -115,11 +119,42 @@ function describeShopObject(title, description, { astra = false, record = false,
   shopGiftPreview.replaceChildren();
   shopGiftPreview.classList.toggle("hidden", !gift);
   if (gift) shopGiftPreview.append(createGiftVisual(gift));
-  shopAstraTrack.classList.toggle("hidden", !astra);
-  shopDriveAstra.classList.toggle("hidden", !astra);
   shopPlayRecord.classList.toggle("hidden", !record);
   shopUseKey.classList.toggle("hidden", gift !== gifts.chave_dourada);
+  shopUnlockBear.classList.toggle("hidden", gift !== gifts.ursinho || !canUnlockBear());
+  shopSelectRecord.classList.toggle("hidden", gift !== gifts.disco_vinil || record || recordInserted);
+  shopEatAlfajor.classList.toggle("hidden", gift !== gifts.alfajor || alfajorEaten);
+  shopSaveAlfajor.classList.toggle("hidden", gift !== gifts.alfajor || alfajorEaten);
 }
+
+shopSaveAlfajor.addEventListener("click", () => shopDialog.close());
+
+shopEatAlfajor.addEventListener("click", async () => {
+  shopEatAlfajor.disabled = true;
+  shopSaveAlfajor.disabled = true;
+  try {
+    const response = await fetch("/api/collection/alfajor/eat", {
+      method: "POST",
+      signal: AbortSignal.timeout(apiTimeoutMs)
+    });
+    if (!response.ok) throw new Error("Falha ao registrar o consumo do alfajor.");
+
+    updateMachine(await response.json());
+    if (!shopEatAlfajor.classList.contains("hidden")) {
+      shopDialog.close();
+      if (!shopScreen.classList.contains("hidden")) shopMachine.focus();
+    }
+  } catch (error) {
+    console.error(error);
+    if (!shopEatAlfajor.classList.contains("hidden")) {
+      shopDialogText.textContent = "Não foi possível comer o alfajor. Tente novamente.";
+      shopDialogText.classList.remove("hidden");
+    }
+  } finally {
+    shopEatAlfajor.disabled = false;
+    shopSaveAlfajor.disabled = false;
+  }
+});
 
 function showTurntable() {
   const hasRecord = hasGift("disco_vinil");
@@ -138,18 +173,15 @@ function showTurntable() {
     : "COLOCAR DISCO";
 }
 
-function showAstraStep() {
-  const { text, action } = astraSteps[astraStep];
-  const gift = gifts.mini_astra;
-  describeShopObject(gift.name, text, { astra: true, gift });
-  shopAstraTrack.dataset.step = astraStep;
-  shopDriveAstra.textContent = action;
+function canUnlockBear() {
+  return !heartCollected && hasGift("chave_dourada") && hasGift("ursinho");
 }
 
 async function collectHeart() {
-  if (collectingHeart || !shopKeySelected || heartCollected || !hasCompleteCollection()) return;
+  if (collectingHeart || !canUnlockBear()) return;
 
   collectingHeart = true;
+  shopUnlockBear.disabled = true;
   try {
     const response = await fetch("/api/collection/heart", {
       method: "POST",
@@ -161,13 +193,23 @@ async function collectHeart() {
     if (!shopScreen.classList.contains("hidden")) {
       if (shopDialog.open) shopDialog.close();
       shopChair.focus();
+      if (canReadFinalLetter()) {
+        heartDialog.addEventListener("close", showFinalLetter, { once: true });
+      }
       showHeart("Você encontrou meu coração. Agora ele é seu.");
     }
   } catch (error) {
     console.error(error);
-    shopKeyStatus.textContent = "Não foi possível guardar o coração. Toque no ursinho para tentar de novo.";
+    const message = "Não foi possível guardar o coração. Tente novamente.";
+    if (shopDialog.open && !shopUnlockBear.classList.contains("hidden")) {
+      shopDialogText.textContent = message;
+      shopDialogText.classList.remove("hidden");
+    } else {
+      shopKeyStatus.textContent = message;
+    }
   } finally {
     collectingHeart = false;
+    shopUnlockBear.disabled = false;
   }
 }
 
@@ -186,12 +228,19 @@ shopKey.addEventListener("click", () => {
 
 shopUseKey.addEventListener("click", () => {
   if (collectingHeart) return;
-  selectShopKey(!shopKeySelected);
+  selectShopItem(selectedShopItem === "chave_dourada" ? null : "chave_dourada");
   shopDialog.close();
 });
 
+shopSelectRecord.addEventListener("click", () => {
+  selectShopItem(selectedShopItem === "disco_vinil" ? null : "disco_vinil");
+  shopDialog.close();
+});
+
+shopUnlockBear.addEventListener("click", collectHeart);
+
 shopMachine.addEventListener("click", () => {
-  selectShopKey(false);
+  selectShopItem(null);
   shopScreen.classList.add("hidden");
   machineScreen.classList.remove("hidden");
   const focusTarget = machineScreen.classList.contains("collection-complete") ? backToShop : machineTitle;
@@ -202,17 +251,12 @@ backToShop.addEventListener("click", () => showShop());
 
 shopShelf.addEventListener("click", () => {
   if (hasGift("mini_astra")) {
-    astraStep = 0;
-    showAstraStep();
+    const gift = gifts.mini_astra;
+    describeShopObject(gift.name, gift.description, { gift });
   } else {
     describeShopObject("Estante de livros", "Há um espaço livre em cima dos livros.");
   }
   shopDialog.showModal();
-});
-
-shopDriveAstra.addEventListener("click", () => {
-  astraStep = (astraStep + 1) % astraSteps.length;
-  showAstraStep();
 });
 
 shopGiftProps.forEach(button => {
@@ -224,7 +268,8 @@ shopGiftProps.forEach(button => {
       return;
     }
     const gift = gifts[giftId];
-    describeShopObject(gift.name, giftId === "amuleto" ? gift.description : "", { gift });
+    const description = giftId === "amuleto" || button === shopRecordItem ? gift.description : "";
+    describeShopObject(gift.name, description, { gift });
     shopDialog.showModal();
   });
 });
@@ -232,13 +277,18 @@ shopGiftProps.forEach(button => {
 shopTurntable.addEventListener("click", () => {
   showTurntable();
   shopDialog.showModal();
+  if (selectedShopItem === "disco_vinil" && !recordInserted) toggleRecordPlayback();
 });
 
-shopPlayRecord.addEventListener("click", async () => {
+async function toggleRecordPlayback() {
   if (!hasGift("disco_vinil") || shopPlayRecord.disabled) return;
 
-  recordInserted = true;
-  shopRecord.classList.remove("hidden");
+  if (!recordInserted) {
+    recordInserted = true;
+    if (selectedShopItem === "disco_vinil") selectShopItem(null);
+    shopRecord.classList.remove("hidden");
+    updateShop();
+  }
   shopPlayRecord.disabled = true;
   try {
     if (recordAudio.paused) {
@@ -256,10 +306,12 @@ shopPlayRecord.addEventListener("click", async () => {
   } finally {
     shopPlayRecord.disabled = false;
   }
-});
+}
+
+shopPlayRecord.addEventListener("click", toggleRecordPlayback);
 
 shopChair.addEventListener("click", () => {
-  if (shopKeySelected && hasCompleteCollection()) {
+  if (selectedShopItem === "chave_dourada" && canUnlockBear()) {
     collectHeart();
     return;
   }

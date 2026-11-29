@@ -28,14 +28,15 @@ const presents = [
   "disco_vinil",
   "chave_dourada",
   "amuleto",
-  "polaroid"
+  "tulipas"
 ];
 
 const legacyGiftIds = new Map([
   ["mensagem_garrafa", "letter"],
   ["bussola", "ursinho"],
   ["rosa_redoma", "rosa"],
-  ["mascara_opera", "disco_vinil"]
+  ["mascara_opera", "disco_vinil"],
+  ["polaroid", "tulipas"]
 ]);
 
 // Lê a coleção salva
@@ -72,20 +73,39 @@ function collectionStatus(collection) {
     total: collection.draws.length,
     remaining: presents.length - collection.draws.length,
     completed,
-    heartCollected: completed && collection.heartCollected === true
+    heartCollected: collection.heartCollected === true && hasHeartGifts(collection),
+    alfajorEaten: collection.alfajorEaten === true
   };
+}
+
+function hasHeartGifts(collection) {
+  return ["chave_dourada", "ursinho"].every(id =>
+    collection.draws.some(draw => draw.giftId === id)
+  );
 }
 
 app.get("/api/collection", (req, res) => {
   res.json(collectionStatus(getCollection()));
 });
 
+app.post("/api/collection/alfajor/eat", (req, res) => {
+  const collection = getCollection();
+  if (!collection.draws.some(draw => draw.giftId === "alfajor")) {
+    return res.status(409).json(collectionStatus(collection));
+  }
+
+  if (!collection.alfajorEaten) {
+    collection.alfajorEaten = true;
+    saveCollection(collection);
+  }
+  res.json(collectionStatus(collection));
+});
+
 app.post("/api/collection/heart", (req, res) => {
   const collection = getCollection();
-  const status = collectionStatus(collection);
-  if (!status.completed) return res.status(409).json(status);
+  if (!hasHeartGifts(collection)) return res.status(409).json(collectionStatus(collection));
 
-  if (!status.heartCollected) {
+  if (!collection.heartCollected) {
     collection.heartCollected = true;
     saveCollection(collection);
   }
