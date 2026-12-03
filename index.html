@@ -17,11 +17,11 @@
     <section id="start-screen" class="screen">
       <h1>THE GIFT MACHINE</h1>
       <p class="subtitle">
-        Uma pequena surpresa espera por você...
+        Tudo aqui, fiz para você...
       </p>
 
-      <button id="start-button">
-        COMEÇAR
+      <button id="start-button" class="action-button">
+        VER PRESENTE
       </button>
     </section>
 
@@ -31,7 +31,7 @@
     <section id="dialogue-screen" class="screen hidden">
 
       <div class="scene-illustration">
-        <img id="scene-image" src="assets/scenes/scene-01.png" alt="Ilustração da cena">
+        <img id="scene-image" src="assets/scenes/me.png" alt="Ilustração da cena">
       </div>
 
       <div class="dialogue-box">
@@ -41,9 +41,7 @@
           <p id="dialogue-text"></p>
         </div>
 
-        <button id="next-button" class="next-button" aria-label="Continuar">
-          →
-        </button>
+        <button id="next-button" class="next-button" type="button" aria-label="Continuar"></button>
 
       </div>
 
@@ -56,8 +54,8 @@
 
     <section id="shop-screen" class="screen hidden" aria-label="Loja" tabindex="-1">
       <div class="shop-tools" role="group" aria-label="Itens da loja">
-        <button class="shop-collection-button" type="button" data-open-collection aria-controls="collection-panel">
-          MEUS PRESENTES
+        <button class="shop-collection-button action-button" type="button" data-open-collection aria-controls="collection-panel">
+          VER PRESENTES 0/9
         </button>
         <button class="shop-tool hidden" type="button" data-shop-gift="letter"
           aria-label="Examinar carta">
@@ -101,7 +99,7 @@
           <img id="shop-bear" class="shop-bear hidden" src="assets/gifts/bear_small.png" alt="">
         </button>
         <button id="shop-cat" class="shop-spot shop-cat" type="button" aria-label="Gato dormindo" aria-expanded="false" aria-controls="shop-cat-bubble">
-          <span id="shop-cat-bubble" class="shop-cat-bubble hidden">zzz...</span>
+          <span id="shop-cat-bubble" class="shop-cat-bubble hidden"><span>Z</span><span>Z</span><span>Z</span><span>.</span><span>.</span><span>.</span></span>
         </button>
       </div>
     </section>
@@ -122,16 +120,14 @@
       </div>
 
       <div class="machine-controls">
-        <p id="machine-message" role="status">
-          Escolha sua sorte!
-        </p>
+        <p id="machine-message" role="status"></p>
 
-        <button id="draw-button">
+        <button id="draw-button" class="action-button">
           PUXAR ALAVANCA
         </button>
       </div>
 
-      <button id="back-to-shop" type="button">VOLTAR</button>
+      <button id="back-to-shop" class="action-button" type="button">VOLTAR</button>
     </section>
 
     <!-- CAMADA DA CARTA -->
@@ -142,63 +138,79 @@
         <img src="assets/gifts/gift.png" alt="">
       </button>
 
-      <button id="letter-closed" class="letter-closed hidden" type="button">
+      <div id="letter-preview" class="letter-closed hidden">
         <img src="assets/gifts/closed_letter.png" alt="">
-        <span id="letter-action">Abrir carta</span>
         <span id="letter-hint" class="hidden">Você poderá ler esta carta quando tiver encontrado tudo o que precisa.</span>
-      </button>
+        <div class="letter-preview-actions">
+          <button id="close-letter-preview" class="action-button action-button-secondary" type="button">FECHAR</button>
+          <button id="letter-closed" class="action-button" type="button">Abrir carta</button>
+        </div>
+      </div>
 
       <!-- CARTA ABERTA -->
       <div id="gift-card-open" class="gift-card-open hidden">
 
-        <div class="card-top">
-          <span>✦ UMA SURPRESA ✦</span>
+        <div class="gift-card-content">
+          <div id="gift-image" class="gift-card-image"></div>
+          <h2 id="gift-name" class="gift-card-name"></h2>
+          <p id="gift-description" class="gift-card-description"></p>
+          <div class="final-letter-text" role="region" aria-label="Mensagem da Robbie" aria-live="polite">
+            <div class="final-letter-page"><p>Feliz aniversário!</p></div>
+          </div>
         </div>
 
-        <div id="gift-image"></div>
-
-        <h2 id="gift-name"></h2>
-
-        <p id="gift-description"></p>
-
-        <button id="close-result">
-          PEGAR
-        </button>
+        <div class="gift-card-actions">
+          <button id="close-result" class="action-button">
+            PEGAR
+          </button>
+          <div class="letter-page-actions">
+            <button id="previous-letter-page" class="action-button hidden" type="button" aria-label="Página anterior">&lt;</button>
+            <button id="next-letter-page" class="action-button hidden" type="button">CONTINUAR</button>
+          </div>
+        </div>
 
       </div>
 
     </dialog>
 
     <!-- COLEÇÃO -->
-    <section id="collection-panel" class="hidden" aria-labelledby="collection-title">
+    <section id="collection-panel" class="hidden" aria-label="Álbum de presentes">
       <div class="collection-album">
-        <h2 id="collection-title">Coisas que encontrei...</h2>
+        <h2 id="collection-birthday" class="hidden">Feliz aniversário, Jonny!</h2>
         <div id="collection-grid"></div>
-        <button id="close-collection" type="button">VOLTAR</button>
+        <button id="close-collection" class="action-button" type="button">VOLTAR</button>
       </div>
     </section>
 
     <dialog id="shop-dialog" class="shop-dialog" aria-labelledby="shop-dialog-title">
-      <h2 id="shop-dialog-title"></h2>
-      <div id="shop-gift-preview" class="shop-gift-preview hidden" aria-hidden="true"></div>
-      <p id="shop-dialog-text" aria-live="polite"></p>
-      <button id="shop-play-record" class="hidden" type="button"></button>
-      <button id="shop-select-record" class="hidden" type="button">SELECIONAR DISCO</button>
-      <button id="shop-use-key" class="hidden" type="button">SELECIONAR CHAVE</button>
-      <button id="shop-unlock-bear" class="hidden" type="button">USAR CHAVE</button>
-      <button id="shop-eat-alfajor" class="hidden" type="button">COMER</button>
-      <button id="shop-save-alfajor" class="hidden" type="button">GUARDAR PARA MAIS TARDE</button>
-      <form method="dialog">
-        <button>VOLTAR</button>
-      </form>
+      <div class="gift-card-content">
+        <div id="shop-gift-preview" class="shop-gift-preview gift-card-image hidden" aria-hidden="true"></div>
+        <h2 id="shop-dialog-title" class="gift-card-name"></h2>
+        <p id="shop-dialog-text" class="gift-card-description" aria-live="polite"></p>
+      </div>
+      <div class="shop-dialog-actions">
+        <button id="shop-play-record" class="action-button hidden" type="button"></button>
+        <button id="shop-select-record" class="action-button action-button-secondary hidden" type="button">SELECIONAR DISCO</button>
+        <button id="shop-use-key" class="action-button hidden" type="button">SELECIONAR CHAVE</button>
+        <button id="shop-unlock-bear" class="action-button hidden" type="button">USAR CHAVE</button>
+        <button id="shop-eat-alfajor" class="action-button action-button-blue hidden" type="button">COMER</button>
+        <button id="shop-save-alfajor" class="action-button hidden" type="button">GUARDAR PARA MAIS TARDE</button>
+        <form method="dialog">
+          <button class="action-button action-button-secondary">VOLTAR</button>
+        </form>
+      </div>
     </dialog>
 
-    <dialog id="heart-dialog" class="shop-item-dialog" aria-labelledby="heart-title">
-      <img class="heart-image" src="assets/gifts/heart.png" alt="">
-      <h2 id="heart-title">Meu coração</h2>
-      <p id="heart-message">Ele é seu agora.</p>
-      <form method="dialog">
-        <button autofocus>VOLTAR</button>
+    <dialog id="heart-dialog" class="shop-dialog shop-item-dialog" aria-labelledby="heart-title">
+      <div class="gift-card-content">
+        <div class="shop-gift-preview gift-card-image">
+          <img src="assets/gifts/heart.png" alt="">
+        </div>
+        <h2 id="heart-title" class="gift-card-name">Meu coração</h2>
+        <p id="heart-message" class="gift-card-description">Ele é seu agora.</p>
+      </div>
+      <form class="shop-dialog-actions" method="dialog">
+        <button class="action-button action-button-secondary" autofocus>VOLTAR</button>
       </form>
     </dialog>
 
@@ -207,6 +219,7 @@
   </main>
 
   <script src="js/gifts.js"></script>
+  <script src="js/final-letter.private.js"></script>
   <script src="js/machine.js"></script>
   <script src="js/shop.js"></script>
 </body>

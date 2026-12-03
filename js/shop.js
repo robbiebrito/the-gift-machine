@@ -16,6 +16,7 @@ const shopPlayRecord = document.getElementById("shop-play-record");
 const shopRecordItem = document.getElementById("shop-record-item");
 const shopSelectRecord = document.getElementById("shop-select-record");
 const shopGiftProps = shopScreen.querySelectorAll("[data-shop-gift]");
+const shopLetter = shopScreen.querySelector('[data-shop-gift="letter"]');
 const shopChair = document.getElementById("shop-chair");
 const shopBear = document.getElementById("shop-bear");
 const shopCat = document.getElementById("shop-cat");
@@ -35,11 +36,18 @@ let heartCollected = false;
 let alfajorEaten = false;
 let collectingHeart = false;
 let selectedShopItem = null;
+let finalLetterRead = false;
 
 document.addEventListener("click", event => {
   const showBubble = shopCat.contains(event.target);
   shopCatBubble.classList.toggle("hidden", !showBubble);
   shopCat.setAttribute("aria-expanded", String(showBubble));
+}, { capture: true });
+
+shopScreen.addEventListener("click", event => {
+  if (event.target.closest("button.shop-spot, button.shop-tool, button.shop-collection-button")) {
+    playSound("shopClick");
+  }
 }, { capture: true });
 
 shopScreen.addEventListener("pointerdown", event => {
@@ -61,6 +69,12 @@ function hasGift(id) {
 
 function hasCompleteCollection() {
   return Object.keys(gifts).every(hasGift);
+}
+
+function updateShopLetter() {
+  const ready = canReadFinalLetter() && !finalLetterRead;
+  shopLetter.classList.toggle("shop-letter-ready", ready);
+  shopLetter.setAttribute("aria-label", ready ? "Carta pronta para ler" : "Examinar carta");
 }
 
 function selectShopItem(id) {
@@ -91,6 +105,7 @@ function updateShop() {
       (id === "alfajor" && alfajorEaten) || (id === "disco_vinil" && recordInserted);
     prop.classList.toggle("hidden", !hasGift(id) || removed);
   });
+  updateShopLetter();
 }
 
 function showShop(giftId) {
@@ -193,9 +208,6 @@ async function collectHeart() {
     if (!shopScreen.classList.contains("hidden")) {
       if (shopDialog.open) shopDialog.close();
       shopChair.focus();
-      if (canReadFinalLetter()) {
-        heartDialog.addEventListener("close", showFinalLetter, { once: true });
-      }
       showHeart("Você encontrou meu coração. Agora ele é seu.");
     }
   } catch (error) {
@@ -222,7 +234,7 @@ function showHeart(message = "Ele é seu agora.") {
 shopHeart.addEventListener("click", () => showHeart());
 shopKey.addEventListener("click", () => {
   const gift = gifts.chave_dourada;
-  describeShopObject(gift.name, "", { gift });
+  describeShopObject(gift.name, gift.description, { gift });
   shopDialog.showModal();
 });
 
@@ -268,8 +280,7 @@ shopGiftProps.forEach(button => {
       return;
     }
     const gift = gifts[giftId];
-    const description = giftId === "amuleto" || button === shopRecordItem ? gift.description : "";
-    describeShopObject(gift.name, description, { gift });
+    describeShopObject(gift.name, gift.description, { gift });
     shopDialog.showModal();
   });
 });
@@ -317,7 +328,8 @@ shopChair.addEventListener("click", () => {
   }
 
   if (hasGift("ursinho")) {
-    describeShopObject(gifts.ursinho.name, "", { gift: gifts.ursinho });
+    const gift = gifts.ursinho;
+    describeShopObject(gift.name, gift.description, { gift });
   } else {
     describeShopObject("Cadeira vazia", "Parece que alguém guardou este lugar para um convidado pequeno.");
   }

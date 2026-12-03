@@ -45,7 +45,7 @@ function showScene() {
   dialogueTitle.textContent = scene.title;
   dialogueText.textContent = "";
 
-  nextButton.style.opacity = "0";
+  nextButton.style.opacity = "0.65";
 
   let index = 0;
   isTyping = true;
@@ -67,6 +67,7 @@ function showScene() {
 
 // Próximo diálogo
 nextButton.addEventListener("click", () => {
+  playSound("shopClick");
 
   if (isTyping) {
     clearInterval(typingInterval);
@@ -106,7 +107,8 @@ const machineMessage = document.getElementById("machine-message");
 const giftOverlay = document.getElementById("gift-overlay");
 const giftCardClosed = document.getElementById("gift-card-closed");
 const letterClosed = document.getElementById("letter-closed");
-const letterAction = document.getElementById("letter-action");
+const letterPreview = document.getElementById("letter-preview");
+const closeLetterPreview = document.getElementById("close-letter-preview");
 const letterHint = document.getElementById("letter-hint");
 const giftCardOpen = document.getElementById("gift-card-open");
 
@@ -115,6 +117,7 @@ const giftName = document.getElementById("gift-name");
 const giftDescription = document.getElementById("gift-description");
 
 const collectionButtons = document.querySelectorAll("[data-open-collection]");
+const shopCollectionButton = document.querySelector(".shop-collection-button");
 
 const collectionPanel = document.getElementById("collection-panel");
 const collectionGrid = document.getElementById("collection-grid");
@@ -196,12 +199,13 @@ function updateMachine(data) {
 
   collectionCounter.textContent =
     `${data.total} / ${giftCount} PRESENTES`;
+  shopCollectionButton.textContent = `VER PRESENTES ${data.total}/${giftCount}`;
 
   machineScreen.classList.toggle("collection-complete", data.completed);
   drawButton.disabled = data.completed;
   machineMessage.textContent = data.completed
     ? (heartCollected ? "Você coletou todos os presentes!" : "Você encontrou todos os presentes. Ainda há um segredo na loja.")
-    : "Uma surpresa espera por você...";
+    : "";
 
   renderCollection();
 
@@ -221,8 +225,7 @@ async function drawGift() {
 
   drawButton.disabled = true;
 
-  machineMessage.textContent =
-    "A máquina está pensando...";
+  machineMessage.textContent = "";
 
 
   try {
@@ -272,8 +275,6 @@ async function drawGift() {
       pendingDraw = null;
       throw error;
     }
-    machineMessage.textContent = "Seu presente chegou!";
-
     playSound("reveal");
 
   } catch (error) {
@@ -335,19 +336,14 @@ function canReadFinalLetter() {
   return heartCollected && hasCompleteCollection();
 }
 
-function showFinalLetter() {
-  showShop();
-  revealGift("letter", true);
-  closeResult.textContent = "VOLTAR À LOJA";
-}
-
 function revealGift(giftId, revisit = false) {
 
   const gift = gifts[giftId];
   const isLetter = giftId === "letter";
   const letterLocked = isLetter && !canReadFinalLetter();
   letterHint.classList.toggle("hidden", !letterLocked);
-  letterAction.textContent = letterLocked ? (revisit ? "Voltar" : "Guardar carta") : "Abrir carta";
+  letterClosed.textContent = letterLocked ? (revisit ? "Voltar" : "Guardar carta") : "Abrir carta";
+  closeLetterPreview.classList.toggle("hidden", letterLocked);
 
   // Prepara o presente
   giftImage.replaceChildren(createGiftVisual(gift));
@@ -360,9 +356,10 @@ function revealGift(giftId, revisit = false) {
   // Mostra a carta fechada
   giftOverlay.classList.toggle("gift-preview", revisit);
   giftCardClosed.classList.toggle("hidden", revisit || isLetter);
-  letterClosed.classList.toggle("hidden", !isLetter);
+  letterPreview.classList.toggle("hidden", !isLetter);
   giftCardOpen.classList.toggle("hidden", !revisit || isLetter);
   closeResult.textContent = revisit ? (isLetter ? "VOLTAR" : "VOLTAR AOS PRESENTES") : "PEGAR";
+  closeResult.classList.toggle("action-button-blue", !revisit && !isLetter);
 
   // Abre a camada
   giftOverlay.showModal();
@@ -374,21 +371,52 @@ function revealGift(giftId, revisit = false) {
    ABRIR CARTA
 ========================== */
 
-function openGiftCard(event) {
+function openGiftCard(closedCard) {
 
   playSound("open");
 
-  event.currentTarget.classList.add("hidden");
+  closedCard.classList.add("hidden");
 
   giftCardOpen.classList.remove("hidden");
-  closeResult.focus();
+  closeResult.focus({ preventScroll: true });
 
 }
 
-giftCardClosed.addEventListener("click", openGiftCard);
-letterClosed.addEventListener("click", event => {
+const letterPages = giftCardOpen.querySelectorAll(".final-letter-page");
+const nextLetterPage = document.getElementById("next-letter-page");
+const previousLetterPage = document.getElementById("previous-letter-page");
+let letterPage = 0;
+
+function showLetterPage(page) {
+  const lastPage = page === letterPages.length - 1;
+  letterPage = page;
+  letterPages.forEach((element, index) => element.classList.toggle("hidden", index !== page));
+  nextLetterPage.classList.toggle("hidden", lastPage);
+  previousLetterPage.classList.toggle("hidden", page === 0);
+  closeResult.textContent = lastPage ? "VER PRESENTES" : "VOLTAR";
+}
+
+nextLetterPage.addEventListener("click", () => {
+  playSound("shopClick");
+  showLetterPage(letterPage + 1);
+  if (nextLetterPage.classList.contains("hidden")) closeResult.focus({ preventScroll: true });
+});
+
+previousLetterPage.addEventListener("click", () => {
+  playSound("shopClick");
+  showLetterPage(letterPage - 1);
+  if (letterPage === 0) nextLetterPage.focus({ preventScroll: true });
+});
+
+giftCardClosed.addEventListener("click", () => openGiftCard(giftCardClosed));
+closeLetterPreview.addEventListener("click", () => giftOverlay.close());
+letterClosed.addEventListener("click", () => {
   if (canReadFinalLetter()) {
-    openGiftCard(event);
+    finalLetterRead = true;
+    updateShopLetter();
+    showLetterPage(0);
+    openGiftCard(letterPreview);
+    nextLetterPage.focus({ preventScroll: true });
   } else {
     giftOverlay.close();
   }
@@ -400,7 +428,13 @@ letterClosed.addEventListener("click", event => {
 ========================== */
 
 closeResult.addEventListener("click", () => {
+  const finishedLetter = giftCardOpen.classList.contains("letter-card") &&
+    letterPage === letterPages.length - 1;
   giftOverlay.close();
+  if (finishedLetter) {
+    document.getElementById("collection-birthday").classList.remove("hidden");
+    if (collectionPanel.classList.contains("hidden")) openCollection(shopCollectionButton);
+  }
 });
 
 giftOverlay.addEventListener("close", () => {
@@ -410,7 +444,7 @@ giftOverlay.addEventListener("close", () => {
   pendingDraw = null;
   updateMachine(draw);
   if (draw.completed && canReadFinalLetter()) {
-    showFinalLetter();
+    showShop();
   } else if (draw.completed) {
     backToShop.focus();
   } else {
@@ -427,25 +461,39 @@ giftOverlay.addEventListener("close", () => {
    MOSTRAR COLEÇÃO
 ========================== */
 
+const albumArt = {
+  amuleto: "amuleto1.png",
+  ursinho: "bear1.png",
+  rosa: "rose1.png",
+  alfajor: "alfajor1.png",
+  mini_astra: "astra1.png",
+  disco_vinil: "disk1.png",
+  chave_dourada: "key1.png",
+  tulipas: "tulipas1.png"
+};
+
 function renderCollection() {
   collectionGrid.replaceChildren();
+  const collectionComplete = hasCompleteCollection();
   Object.entries(gifts).forEach(([id, gift]) => {
-    const received = hasGift(id);
-    const item = document.createElement(received ? "button" : "div");
+    if (!hasGift(id)) return;
 
-    item.className = received
-      ? "collection-item unlocked"
-      : "collection-item locked";
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "collection-item";
+    item.dataset.gift = id;
+    item.classList.toggle("collection-final-letter", id === "letter" && collectionComplete);
+    item.setAttribute("aria-label", gift.collectionName ?? gift.name);
+    item.addEventListener("click", () => revealGift(id, true));
 
-
-    if (received) {
-      item.type = "button";
-      item.setAttribute("aria-label", gift.collectionName ?? gift.name);
-      item.append(createGiftVisual(gift, gift.closedImage));
-
-      item.addEventListener("click", () => revealGift(id, true));
+    if (albumArt[id]) {
+      const image = document.createElement("img");
+      image.className = "collection-art";
+      image.src = `assets/backgrounds/${albumArt[id]}`;
+      image.alt = "";
+      collectionGrid.appendChild(image);
     } else {
-      item.textContent = "?";
+      item.append(createGiftVisual(gift, gift.closedImage));
     }
 
     collectionGrid.appendChild(item);
@@ -463,17 +511,19 @@ drawButton.addEventListener("click", drawGift);
 
 let collectionOpener;
 
-collectionButtons.forEach(button => {
-  button.addEventListener("click", async () => {
-    collectionOpener = button;
-    collectionPanel.classList.remove("hidden");
-    closeCollection.focus();
+async function openCollection(button) {
+  collectionOpener = button;
+  collectionPanel.classList.remove("hidden");
+  closeCollection.focus({ preventScroll: true });
 
-    if (collectionNeedsRefresh && !isDrawing && !pendingDraw) {
-      drawButton.disabled = true;
-      await loadCollection();
-    }
-  });
+  if (collectionNeedsRefresh && !isDrawing && !pendingDraw) {
+    drawButton.disabled = true;
+    await loadCollection();
+  }
+}
+
+collectionButtons.forEach(button => {
+  button.addEventListener("click", () => openCollection(button));
 });
 
 
@@ -494,7 +544,8 @@ const sounds = {
   lever: new Audio("assets/sounds/lever.mp3"),
   machine: new Audio("assets/sounds/machine.mp3"),
   reveal: new Audio("assets/sounds/reveal.mp3"),
-  open: new Audio("assets/sounds/open.mp3")
+  open: new Audio("assets/sounds/open.mp3"),
+  shopClick: new Audio("assets/sounds/shop-click.wav")
 };
 
 async function playSound(name) {

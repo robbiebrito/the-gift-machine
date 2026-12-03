@@ -2,28 +2,40 @@
 const scenes = [
   {
     number: "SCENE 01",
-    image: "assets/scenes/scene-01.png",
+    image: "assets/scenes/me.png",
     title: "Robbie:",
-    text: "Salut! Espero que esteja bem neste dia..."
+    text: "Oi, Jonny!"
   },
   {
     number: "SCENE 02",
-    image: "assets/scenes/scene-01.png",
+    image: "assets/scenes/me2.png",
     title: "Robbie:",
-    text: "Queria dizer que não encontrei tulipas vermelhas para você, mas..."
+    text: "Espero que esteja bem...!"
   },
   {
     number: "SCENE 03",
-    image: "assets/scenes/scene-01.png",
+    image: "assets/scenes/me.png",
     title: "Robbie:",
-    text: "Espero que esse presentinho te faça igualmente feliz...!"
+    text: "Queria ter tido mais tempo para fazer isso..."
+  },
+  {
+    number: "SCENE 04",
+    image: "assets/scenes/me1.png",
+    title: "Robbie:",
+    text: "E queria dizer que não encontrei tulipas vermelhas para você..."
+  },
+  {
+    number: "SCENE 05",
+    image: "assets/scenes/me.png",
+    title: "Robbie:",
+    text: "Mas espero que esse presentinho te faça sorrir também...!"
   }
 ];
 
 const gifts = {
   letter: {
     closedImage: "assets/gifts/closed_letter.png",
-    image: "assets/gifts/letter_open.png",
+    image: "assets/gifts/final_letter.png",
     name: "Carta",
     collectionName: "Carta",
     description: "Pensadas exclusivamente para você."
@@ -54,14 +66,14 @@ const gifts = {
   mini_astra: {
     image: "assets/gifts/astra_small.png",
     name: "Astra vermelho",
-    description: "Pelas memórias de infância."
+    description: "Pelas memórias da infância."
   },
 
   disco_vinil: {
     icon: "💿",
     image: "assets/gifts/disk.png",
     name: "Disco de vinil",
-    description: "Acho que gosta dessa. Coloque o disco no toca-discos da loja para ouvir."
+    description: "Acho que gosta dessa. Coloque o disco no toca-discos para ouvir."
   },
 
   chave_dourada: {
@@ -83,7 +95,7 @@ const gifts = {
   tulipas: {
     image: "assets/gifts/tulipas_small.png",
     name: "Tulipas",
-    description: "Tulipas para você."
+    description: "Lindas e profundamente frágeis."
   }
 };
 
