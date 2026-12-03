@@ -31,12 +31,14 @@ body {
   --art-ratio: 9 / 16;
   --art-max-width: 450px;
   --portrait-art: url("../assets/backgrounds/background_v2.png");
-  min-height: 100vh;
+  min-height: 100dvh;
   background: #f5e6d3;
   font-family: "Press Start 2P", monospace;
   font-size: 12px;
   line-height: 1.6;
   font-synthesis: none;
+  -webkit-user-select: none;
+  user-select: none;
   color: #754b42;
 }
 
@@ -46,8 +48,15 @@ body {
   image-rendering: pixelated;
 }
 
+img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .game-container {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -94,8 +103,14 @@ h1 {
   margin-bottom: 35px;
 }
 
-.game-container:has(> #shop-screen:not(.hidden)) {
-  min-height: 100dvh;
+html:has(:is(#shop-screen, #machine-screen):not(.hidden)) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.game-container:has(> :is(#shop-screen, #machine-screen):not(.hidden)) {
+  height: 100dvh;
+  overflow: clip;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
@@ -154,41 +169,35 @@ h1 {
   50% { box-shadow: 0 0 0 2px #fff0bf, 3px 3px 0 2px #c38950; }
 }
 
-.shop-tap-ripple {
+.click-sparkle {
   position: fixed;
   z-index: 120;
-  width: 22px;
-  height: 22px;
-  border: 1px solid #fff5e9;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px #53342e55;
+  width: 3px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  background: #fff5d6;
+  box-shadow: 0 -4px #ffe0a2, 4px 0 #ffe0a2, 0 4px #ffe0a2, -4px 0 #ffe0a2,
+    -6px -5px #fff5d6, 6px 5px #ffba68;
+  filter: drop-shadow(1px 1px 0 #754b42);
   pointer-events: none;
-  opacity: .45;
-  animation: shop-tap 340ms ease-out both;
+  animation: click-sparkle 300ms steps(5, end) both;
 }
 
-.shop-tap-ripple-active {
-  width: 12px;
-  height: 12px;
-  border-color: #ffe0a2;
-  border-radius: 0;
-  box-shadow: -8px -5px 0 -4px #fff5d6, 8px 5px 0 -4px #ffca73;
-  opacity: .8;
+@keyframes click-sparkle {
+  to {
+    box-shadow: 0 -10px #ffe0a2, 10px 0 #ffe0a2, 0 10px #ffe0a2, -10px 0 #ffe0a2,
+      -14px -10px #fff5d6, 14px 10px #ffba68;
+    opacity: 0;
+  }
 }
 
-@keyframes shop-tap {
-  from { transform: translate(-50%, -50%) scale(.65); }
-  to { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
-}
-
-@keyframes shop-tap-fade {
+@keyframes click-sparkle-fade {
   to { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shop-tap-ripple {
-    transform: translate(-50%, -50%);
-    animation-name: shop-tap-fade;
+  .click-sparkle {
+    animation-name: click-sparkle-fade;
   }
 }
 
@@ -479,6 +488,7 @@ button.shop-prop {
 }
 
 button {
+  -webkit-tap-highlight-color: transparent;
   background: #754b42;
   color: white;
   border: 3px solid #53342e;
@@ -611,8 +621,13 @@ button:hover {
   transform: rotate(-45deg);
 }
 
-.next-button:is(:hover, :focus-visible) {
-  background: #536074;
+.next-button:hover {
+  background: transparent;
+}
+
+.next-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
 }
 
 /* ==========================
@@ -666,21 +681,16 @@ button:hover {
 
 #machine-screen {
   position: relative;
-  width: min(100%, var(--art-max-width), max(280px, calc(100dvh * var(--art-ratio))));
+  width: min(100%, var(--art-max-width), calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * var(--art-ratio)));
   aspect-ratio: var(--art-ratio);
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   align-items: start;
   gap: 6px;
   padding: 6px;
   background: #f5e6d3 var(--portrait-art) 13% 42% / 190% auto no-repeat;
-}
-
-.game-container:has(> #machine-screen:not(.hidden)) {
-  min-height: 100dvh;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 @media (max-width: 600px) and (max-aspect-ratio: 9/16) {
@@ -769,16 +779,42 @@ button:hover {
   display: none;
 }
 
+.collection-complete .machine-controls {
+  position: absolute;
+  inset: 8px auto auto 8px;
+  grid-area: auto;
+  max-width: min(52%, 220px);
+  background: #697689;
+  color: #f7e4d7;
+  border-color: #42475d;
+}
+
 .collection-complete .machine-controls p {
   margin: 0;
 }
 
+.collection-complete #back-to-shop {
+  justify-self: end;
+  margin-inline-end: 10%;
+  margin-block-end: clamp(18px, 5dvh, 42px);
+}
+
 .shop-dialog.shop-item-dialog {
-  width: min(calc(100% - 24px), 360px, 54dvh);
+  --card-controls-height: 54px;
+  width: min(calc(100% - 24px), 360px, calc((100dvh - 32px - var(--card-controls-height)) * 0.75));
+  max-height: calc(100dvh - 24px);
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
+}
+
+.shop-dialog.shop-item-dialog:has(.shop-dialog-actions > button:not(.hidden)) {
+  --card-controls-height: 112px;
+}
+
+:is(.shop-dialog.shop-item-dialog, #gift-overlay:has(.gift-card-open:not(.hidden))) {
+  overflow: clip;
 }
 
 #gift-overlay {
@@ -821,7 +857,7 @@ button:hover {
 /* CARTA ABERTA */
 
 .gift-card-open {
-  width: min(100%, 57dvh);
+  width: min(100%, calc((100dvh - 120px) * 0.75));
   max-width: 360px;
   margin: auto;
   text-align: center;
@@ -945,7 +981,6 @@ body:has(#gift-overlay[open] .letter-card:not(.hidden)) #collection-panel {
 #gift-overlay:has(.letter-card:not(.hidden)) {
   width: min(calc(100% - 12px), 520px, calc(75dvh - 48px));
   padding: 0;
-  overflow: clip;
 }
 
 .gift-card-open.letter-card {
@@ -1037,21 +1072,22 @@ body:has(#gift-overlay[open] .letter-card:not(.hidden)) #collection-panel {
 /* TELA DA COLEÇÃO */
 
 #collection-panel {
+  --album-top-space: 28px;
   position: fixed;
   inset: 0;
   z-index: 110;
   display: flex;
-  overflow-y: auto;
-  padding-block: 28px;
+  overflow: clip;
+  padding-block: var(--album-top-space) 28px;
   background: #f5e6d3;
 }
 
 #collection-panel:has(.collection-final-letter) {
-  padding-top: clamp(28px, 25vw, 140px);
+  --album-top-space: min(clamp(28px, 25vw, 140px), 20dvh);
 }
 
 #collection-panel:has(#collection-birthday:not(.hidden)) {
-  padding-top: clamp(60px, calc(31vw + 12px), 192px);
+  --album-top-space: min(clamp(60px, calc(31vw + 12px), 192px), 24dvh);
 }
 
 #collection-birthday {
@@ -1066,7 +1102,7 @@ body:has(#gift-overlay[open] .letter-card:not(.hidden)) #collection-panel {
 .collection-album {
   position: relative;
   flex: none;
-  width: min(100%, 550px, max(360px, 75dvh));
+  width: min(100%, 550px, calc((100dvh - var(--album-top-space) - 96px) * 0.75));
   aspect-ratio: 3 / 4;
   margin: auto;
   container-type: inline-size;
@@ -1118,7 +1154,7 @@ body:has(#gift-overlay[open] .letter-card:not(.hidden)) #collection-panel {
 }
 
 button.collection-item:hover {
-  background: #754b4214;
+  background: transparent;
 }
 
 .collection-item img {

@@ -50,17 +50,16 @@ shopScreen.addEventListener("click", event => {
   }
 }, { capture: true });
 
-shopScreen.addEventListener("pointerdown", event => {
-  if (!event.isPrimary || event.button !== 0) return;
+document.addEventListener("click", event => {
+  const sparkle = document.createElement("span");
+  sparkle.className = "click-sparkle";
+  sparkle.setAttribute("aria-hidden", "true");
 
-  const ripple = document.createElement("span");
-  ripple.className = "shop-tap-ripple";
-  ripple.classList.toggle("shop-tap-ripple-active", Boolean(event.target.closest(".shop-spot, .shop-tool")));
-  ripple.setAttribute("aria-hidden", "true");
-  ripple.style.left = `${event.clientX}px`;
-  ripple.style.top = `${event.clientY}px`;
-  ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
-  document.body.appendChild(ripple);
+  const bounds = event.detail === 0 ? event.target.getBoundingClientRect?.() : null;
+  sparkle.style.left = `${bounds ? bounds.left + bounds.width / 2 : event.clientX}px`;
+  sparkle.style.top = `${bounds ? bounds.top + bounds.height / 2 : event.clientY}px`;
+  (document.querySelector("dialog[open]") ?? document.body).appendChild(sparkle);
+  setTimeout(() => sparkle.remove(), 300);
 });
 
 function hasGift(id) {
